@@ -1,0 +1,1796 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Evaluacija SQL upita BP2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: zaglavlje s napretkom; ispod tri stupca — popis zadataka | radna ploča (zadatak, odgovor, editor, rješenje) | laboratorij. Uži ekrani slažu stupce jedan ispod drugog. */
+:root {
+  --bg: #f4f6f8; --surface: #ffffff; --ink: #18212d; --muted: #586474; --line: #dbe1e8;
+  --code-bg: #eef2f6; --navy: #1f3b63; --olive: #765a00; --olive-bg: #f7f0dc;
+  --ok: #23704a; --ok-bg: #e3f3ea; --err: #a8261d; --err-bg: #fbe7e5; --focus: #3b6fd8;
+  --f-body: "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
+  --f-head: "IBM Plex Sans Condensed", "Arial Narrow", Arial, sans-serif;
+  --f-mono: "IBM Plex Mono", "Courier New", monospace;
+  --r: 6px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #10151c; --surface: #171f29; --ink: #e3e8ee; --muted: #9aa6b5; --line: #2a3443;
+  --code-bg: #0c1117; --navy: #a9c6f5; --olive: #e2bb5c; --olive-bg: #2a2412;
+  --ok: #73cf9b; --ok-bg: #12291d; --err: #ff8f84; --err-bg: #331412; --focus: #8fb4ff; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #10151c; --surface: #171f29; --ink: #e3e8ee; --muted: #9aa6b5; --line: #2a3443;
+  --code-bg: #0c1117; --navy: #a9c6f5; --olive: #e2bb5c; --olive-bg: #2a2412;
+  --ok: #73cf9b; --ok-bg: #12291d; --err: #ff8f84; --err-bg: #331412; --focus: #8fb4ff; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+.back { display: inline-block; font-size: 13px; color: var(--muted); text-decoration: none; margin-bottom: 4px; }
+.back:hover { color: var(--ink); text-decoration: underline; }
+html, body { background: var(--bg); color: var(--ink); }
+body { font: 15px/1.55 var(--f-body); }
+.wrap { max-width: 1440px; margin: 0 auto; padding-inline: 20px; padding-block: 0 40px; }
+h1, h2, h3 { font-family: var(--f-head); font-weight: 600; text-wrap: balance; margin: 0; }
+code, pre, textarea, .mono { font-family: var(--f-mono); }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+header.top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding-block: 18px 16px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+header.top h1 { font-size: 24px; letter-spacing: .01em; }
+header.top .sub { color: var(--muted); font-size: 13px; }
+.ask { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: var(--r); padding: 6px 12px; font-size: 13px; font-weight: 500; text-decoration: none; }
+.ask:hover { border-color: var(--muted); }
+.vizlink { margin: 10px 0 0; font-size: 14px; display: flex; flex-wrap: wrap; gap: 2px 8px; }
+.vizlink a { font-weight: 600; color: var(--navy); }
+.vizlink span { color: var(--muted); }
+.ask small { color: var(--muted); font-weight: 400; }
+.hints .more { font-size: 13px; color: var(--muted); }
+.hints .more a { color: var(--navy); }
+.progress { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { width: 140px; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--ok); width: 0; transition: width .3s; }
+
+.grid { display: grid; grid-template-columns: 250px minmax(0, 1fr) 290px; gap: 20px; align-items: start; }
+@media (max-width: 1180px) { .grid { grid-template-columns: 230px minmax(0, 1fr); } aside.schema { grid-column: 1 / -1; } }
+@media (max-width: 780px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Popis zadataka */
+nav.tasks { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); max-height: calc(100vh - 24px); overflow: auto; padding-right: 4px; }
+@media (max-width: 780px) { nav.tasks { position: static; max-height: none; } }
+.sec { margin-bottom: 14px; }
+.sec h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; margin-bottom: 4px; display: flex; justify-content: space-between; gap: 8px; }
+.sec h3 span { font-family: var(--f-body); text-transform: none; letter-spacing: 0; font-weight: 400; }
+.sec ul { list-style: none; margin: 0; padding: 0; }
+@media (max-width: 780px) { .sec ul { display: flex; flex-wrap: wrap; gap: 6px; } }
+.tbtn { width: 100%; display: flex; align-items: baseline; gap: 8px; text-align: left; background: none; border: 0; border-radius: var(--r); padding: 5px 8px; color: var(--ink); }
+.tbtn:hover { background: var(--surface); }
+.tbtn[aria-current="true"] { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-weight: 500; }
+.tbtn .tid { font-family: var(--f-mono); font-size: 12px; color: var(--muted); min-width: 22px; }
+.tbtn .dot { margin-left: auto; width: 16px; text-align: center; color: var(--ok); font-weight: 600; }
+@media (max-width: 780px) { .tbtn { width: auto; border: 1px solid var(--line); padding: 4px 8px; } .tbtn .ttl { display: none; } .tbtn .dot { margin-left: 0; width: auto; } }
+
+/* Radna ploča */
+main.work { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.task { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px; }
+.meta { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.task h2 { font-size: 22px; margin: 4px 0 8px; }
+.task .text { color: var(--olive); font-style: italic; font-size: 16px; margin: 0; max-width: 70ch; }
+.task .note { margin: 10px 0 0; font-size: 13px; color: var(--muted); border-left: 3px solid var(--line); padding-left: 10px; max-width: 75ch; }
+
+.editor { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.editor textarea { display: block; width: 100%; min-height: 150px; resize: vertical; border: 0; padding: 14px 16px; background: var(--code-bg); color: var(--navy); font-size: 14px; line-height: 1.6; font-weight: 600; tab-size: 2; }
+.editor textarea::placeholder { color: var(--muted); font-weight: 400; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; border-top: 1px solid var(--line); }
+.btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: var(--r); padding: 6px 14px; font-weight: 500; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--navy); color: var(--surface); border-color: var(--navy); }
+.btn.check { background: var(--ok); color: var(--surface); border-color: var(--ok); }
+.btn:disabled { opacity: .5; cursor: default; }
+.kbd { font-size: 12px; color: var(--muted); margin-left: auto; }
+@media (max-width: 520px) { .kbd { display: none; } }
+
+.feedback { border-radius: var(--r); padding: 10px 14px; font-weight: 500; }
+.feedback.ok { background: var(--ok-bg); color: var(--ok); }
+.feedback.err { background: var(--err-bg); color: var(--err); }
+.feedback .lnk { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; font-weight: 400; margin-left: 6px; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+.panel > .ph { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 9px 14px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.panel > .ph b { color: var(--ink); font-weight: 600; }
+.out { margin: 0; padding: 12px 14px; overflow-x: auto; font-size: 13px; line-height: 1.45; color: var(--ink); white-space: pre; }
+.out.msg { white-space: pre-wrap; font-family: var(--f-body); color: var(--muted); }
+.out.error { white-space: pre-wrap; color: var(--err); }
+
+.hints { display: flex; flex-direction: column; gap: 8px; }
+.hint { background: var(--olive-bg); border-radius: var(--r); padding: 9px 14px; font-size: 14px; }
+.hint b { font-family: var(--f-head); margin-right: 6px; }
+.solution pre { margin: 0; padding: 12px 14px; background: var(--code-bg); color: var(--navy); font-weight: 600; overflow-x: auto; font-size: 13.5px; }
+.solution .toolbar { border-top: 1px solid var(--line); }
+
+.pager { display: flex; justify-content: space-between; gap: 10px; }
+
+/* Shema */
+aside.schema { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
+@media (max-width: 1180px) { aside.schema { position: static; } }
+.schema .panel { padding-bottom: 6px; }
+.tbl { padding: 10px 14px 6px; }
+.tbl + .tbl { border-top: 1px dashed var(--line); }
+.tbl h4 { margin: 0 0 4px; font: 600 14px var(--f-mono); color: var(--navy); display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.tbl h4 button { font: 12px var(--f-body); background: none; border: 0; color: var(--muted); text-decoration: underline; padding: 0; }
+.tbl ul { list-style: none; margin: 0; padding: 0; font: 12.5px/1.6 var(--f-mono); }
+.tbl li { display: flex; justify-content: space-between; gap: 8px; }
+.tbl li span:last-child { color: var(--muted); }
+.tbl li.pk span:first-child { text-decoration: underline; }
+.tbl h4 em { font: italic 11px var(--f-body); color: var(--olive); margin-right: auto; margin-left: 6px; }
+.tbl.new { background: var(--olive-bg); }
+#expOut { white-space: pre-wrap; }
+.rut { padding: 10px 14px 8px; border-top: 1px solid var(--line); }
+.rut h5 { margin: 0 0 6px; font: 600 12px var(--f-body); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.rut ul { list-style: none; margin: 0; padding: 0; }
+.rut li { font: 12.5px/1.5 var(--f-mono); padding: 3px 0; display: flex; gap: 8px; align-items: baseline; }
+.rut li b { color: var(--navy); font-weight: 600; }
+.rut li .k { font: 10.5px var(--f-body); text-transform: uppercase; letter-spacing: .04em; color: var(--olive); min-width: 30px; }
+.rut li .sg { color: var(--muted); flex: 1; min-width: 0; overflow-wrap: break-word; }
+.rut li button { font: 12px var(--f-body); background: none; border: 0; color: var(--muted); text-decoration: underline; padding: 0; cursor: pointer; }
+.rut .empty { font-size: 12.5px; color: var(--muted); }
+.rut h5.h2 { margin-top: 12px; }
+.schema .foot { padding: 8px 14px 4px; font-size: 12.5px; color: var(--muted); }
+.schema .foot .btn { margin-top: 8px; width: 100%; }
+
+.loading { padding: 40px 0; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* Odgovori u poljima; desno laboratorij. */
+.grid { grid-template-columns: 240px minmax(0, 1fr) 380px; }
+@media (max-width: 1240px) { .grid { grid-template-columns: 220px minmax(0, 1fr); } aside.lab { grid-column: 1 / -1; } }
+@media (max-width: 780px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.task pre.given { margin: 12px 0 0; padding: 10px 14px; background: var(--code-bg); color: var(--navy); font: 600 14px/1.6 var(--f-mono); border-radius: var(--r); overflow-x: auto; }
+.answer { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; }
+.fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(170px, auto); gap: 10px 16px; align-items: center; }
+@media (max-width: 560px) { .fields { grid-template-columns: minmax(0, 1fr); gap: 4px 0; } .fields .fi { margin-bottom: 8px; } }
+.fl { font-size: 14px; }
+.fi { display: flex; align-items: center; gap: 6px; }
+.fi input, .fi select, .lab input, .lab select { font: inherit; font-size: 14px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: var(--r); padding: 5px 8px; min-width: 0; }
+.fi input { width: 150px; }
+.fi input.mono { letter-spacing: .08em; }
+.fi select { max-width: 260px; }
+.unit { font-size: 13px; color: var(--muted); min-width: 28px; }
+.mark { width: 16px; font-weight: 700; }
+.mark.ok { color: var(--ok); } .mark.err { color: var(--err); }
+.order { list-style: decimal; margin: 0; padding-left: 26px; display: flex; flex-direction: column; gap: 6px; }
+.order li { padding: 2px 0; }
+.order li > * { vertical-align: middle; }
+.order .oi { display: inline-block; min-width: 200px; padding: 5px 10px; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r); }
+.order li.bad .oi { border-color: var(--err); }
+.order .mv { margin-left: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: var(--r); width: 32px; height: 32px; }
+.order .mv:disabled { opacity: .35; cursor: default; }
+.small { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+.multi { display: flex; flex-direction: column; gap: 6px; }
+.chk { display: flex; gap: 8px; align-items: center; font-size: 15px; }
+.chk input { width: 18px; height: 18px; }
+.solist { margin: 0; padding: 12px 14px 4px 34px; font-size: 14px; }
+.solist li { margin: 2px 0; }
+.expl { margin: 0; padding: 8px 14px 12px; font-size: 14px; color: var(--ink); max-width: 75ch; }
+pre.code { margin: 0; padding: 12px 14px; background: var(--code-bg); color: var(--navy); font: 600 13.5px/1.5 var(--f-mono); overflow-x: auto; }
+
+aside.lab { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); max-height: calc(100vh - 24px); overflow: auto; }
+@media (max-width: 1240px) { aside.lab { position: static; max-height: none; } }
+.lab .body { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.lab-p { margin: 0; font-size: 13px; color: var(--muted); }
+.lab-h { margin: 6px 0 0; font: 600 12px var(--f-body); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.lab-out { margin: 0; padding: 10px 12px; background: var(--code-bg); border-radius: var(--r); font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; color: var(--ink); }
+.lab .lnk { background: none; border: 0; padding: 0; color: var(--navy); text-decoration: underline; font-size: 12.5px; cursor: pointer; }
+.lgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.li { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; color: var(--muted); }
+.li.wide input { width: 100%; }
+.lrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; }
+.lt { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.lt th, .lt td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.lt th { font-weight: 600; color: var(--muted); }
+.lt td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.lt small { color: var(--muted); }
+.rec td { white-space: nowrap; }
+.rec tr.empty td { color: var(--muted); background: var(--olive-bg); }
+.rec tr.hdr td { background: var(--code-bg); font-weight: 600; }
+.buf tr.hit td:nth-child(2) { color: var(--ok); }
+.buf tr.miss td:nth-child(2) { color: var(--err); }
+.raid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.rh { font-size: 12px; font-weight: 600; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; padding-bottom: 2px; }
+.rh.dead { color: var(--err); }
+.rc { display: flex; flex-direction: column; align-items: center; gap: 1px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 4px; padding: 4px 2px; }
+.rc .rl { font-size: 12px; font-weight: 600; }
+.rc .rv { font-size: 10.5px; color: var(--muted); letter-spacing: .02em; }
+.rc.par { background: var(--olive-bg); }
+.rc.par .rl { color: var(--olive); }
+.rc.dead { border-style: dashed; border-color: var(--err); }
+.rc.dead .rv { color: var(--err); }
+.rc.sel { outline: 2px solid var(--focus); outline-offset: 1px; }
+.raidEdit { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12.5px; }
+.raidEdit input { width: 100px; letter-spacing: .08em; }
+.bytes td { white-space: nowrap; }
+.bytes tr.var td { background: var(--olive-bg); }
+.block { display: flex; gap: 2px; font-size: 11px; }
+.block > div { display: flex; flex-direction: column; justify-content: center; padding: 4px 6px; border-radius: 4px; border: 1px solid var(--line); white-space: nowrap; min-width: 0; }
+.block small { color: var(--muted); font-family: var(--f-mono); font-size: 10.5px; }
+.block .bh { background: var(--code-bg); }
+.block .bf { flex: 1; background: var(--bg); border-style: dashed; color: var(--muted); align-items: center; }
+.block .br { background: var(--olive-bg); color: var(--olive); font-weight: 600; }
+.catl { list-style: none; margin: 0; padding: 0; font-size: 12.5px; }
+.catl li { padding: 3px 0; }
+.catl small { color: var(--muted); }
+.lab .tbl { padding: 6px 0 4px; }
+.lab .foot { font-size: 12.5px; color: var(--muted); }
+.lab .foot .btn { margin-top: 8px; width: 100%; }
+/* Vježbaonica 08: polja za odgovore, SQL editor (sandbox) i laboratorij: trošak, B+ stablo, plan izvođenja. */
+.multi code { font: 600 13.5px var(--f-mono); color: var(--navy); }
+.tree { display: flex; flex-direction: column; gap: 10px; overflow-x: auto; padding: 4px 0; }
+.tlevel { display: flex; gap: 6px; justify-content: center; align-items: center; min-width: max-content; }
+.tnode { display: flex; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); font-size: 11.5px; }
+.tnode span { padding: 3px 5px; border-left: 1px solid var(--line); white-space: nowrap; }
+.tnode span:first-child { border-left: 0; }
+.tnode.leaf { background: var(--olive-bg); }
+.tnode.on { outline: 2px solid var(--focus); outline-offset: 1px; }
+.tnode.scan { outline: 2px dashed var(--ok); outline-offset: 1px; }
+.tnode .empty { color: var(--muted); }
+.tarrow { color: var(--muted); font-size: 12px; }
+.pstep { border: 1px solid var(--line); border-radius: var(--r); padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
+.pstep p { margin: 0; font-size: 12.5px; }
+.phead { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+.phead code { font: 600 12px var(--f-mono); padding: 1px 6px; border-radius: 4px; background: var(--code-bg); color: var(--navy); }
+.ptype.t-ALL { background: #f6dede; color: var(--err); }
+.ptype.t-const, .ptype.t-eq_ref { background: #dff0e3; color: var(--ok); }
+@media (prefers-color-scheme: dark) { .ptype.t-ALL { background: rgba(220, 90, 90, .18); } .ptype.t-const, .ptype.t-eq_ref { background: rgba(90, 190, 120, .18); } }
+.pbar { height: 6px; background: var(--code-bg); border-radius: 3px; overflow: hidden; }
+.pbar i { display: block; height: 100%; background: var(--navy); }
+.small2 { color: var(--muted); }
+.pex { margin: 0; padding-left: 16px; font-size: 12px; }
+.pex code { font: 600 11.5px var(--f-mono); }
+.psql { white-space: pre-wrap; }
+.muted { color: var(--muted); font-size: 12px; }
+/* Vježbaonica 09: kalkulator troška, simulacija vanjskog sortiranja, plan spoja i FORMAT=TREE. */
+.lt tr.best td { background: var(--olive-bg); }
+.lt td.mono { font: 12px var(--f-mono); white-space: nowrap; }
+.cbar { height: 5px; background: var(--code-bg); border-radius: 3px; overflow: hidden; margin-top: 3px; min-width: 60px; }
+.cbar i { display: block; height: 100%; background: var(--navy); }
+.sortsim { display: flex; flex-direction: column; gap: 8px; }
+.srow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12.5px; }
+.srow > b { width: 100%; font-weight: 600; color: var(--muted); font-size: 12px; }
+.run { display: inline-flex; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); }
+.run span { padding: 2px 5px; border-left: 1px solid var(--line); font: 12px var(--f-mono); }
+.run span:first-child { border-left: 0; }
+.ptree { white-space: pre; overflow-x: auto; font-size: 11.5px; }
+.palg { font-size: 12.5px; color: var(--navy); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <a class="back" href="../">← Sve vježbaonice</a>
+      <h1>Vježbaonica: evaluacija SQL upita</h1>
+      <div class="sub">Baze podataka II · Predavanje IX.: Evaluacija SQL upita (selekcija, sortiranje, algoritmi spajanja, EXPLAIN, statistike) · FIPU</div>
+    </div>
+    <a class="ask" id="askLink" href="NB_URL_09" target="_blank" rel="noopener">Pitaj asistenta ↗ <small>Gemini Notebook</small></a>
+    <div class="progress" aria-live="polite">
+      <span id="progTxt">0 / 24 riješeno</span>
+      <div class="bar" aria-hidden="true"><i id="progBar"></i></div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <nav class="tasks" id="taskNav" aria-label="Zadaci"></nav>
+
+    <main class="work" id="work">
+      <section class="task" aria-labelledby="tTitle">
+        <div class="meta"><span id="tMeta">A1 · Procesiranje upita</span><span id="tSlide">slajd 12</span></div>
+        <h2 id="tTitle">Tri koraka</h2>
+        <p class="text" id="tText"></p>
+        <p class="note" id="tNote" hidden></p>
+      </section>
+
+      <div id="sqlBox" hidden>
+        <div class="editor">
+          <label for="sql" style="position:absolute;left:-9999px">SQL naredbe</label>
+          <textarea id="sql" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="-- MySQL sintaksa, npr.&#10;EXPLAIN SELECT * FROM predana_zadaca WHERE zad_id = 3;&#10;EXPLAIN FORMAT=TREE SELECT …;&#10;ANALYZE TABLE datoteka;"></textarea>
+          <div class="toolbar">
+            <button class="btn primary" id="runBtn" disabled>Izvrši</button>
+            <button class="btn" id="resetBtn">Vrati bazu</button>
+            <span class="kbd">Ctrl + Enter izvršava naredbe</span>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:14px">
+          <div class="ph"><b id="resTitle">Rezultat</b><span id="resInfo"></span></div>
+          <pre class="out msg" id="resOut">Učitavam bazu podataka…</pre>
+        </div>
+      </div>
+
+      <div class="answer" id="answer"></div>
+
+      <div class="toolbar answerbar" style="padding:0;border:0">
+        <button class="btn check" id="checkBtn">Provjeri odgovor</button>
+        <button class="btn" id="hintBtn">Naputak</button>
+        <button class="btn" id="solBtn">Rješenje</button>
+      </div>
+
+      <div class="feedback" id="feedback" hidden></div>
+      <div class="panel" id="expPanel" hidden>
+        <div class="ph"><b>Očekivani rezultat</b><span></span></div>
+        <pre class="out" id="expOut"></pre>
+      </div>
+      <div class="hints" id="hints"></div>
+      <div class="panel solution" id="solPanel" hidden>
+        <div class="ph"><b>Rješenje i objašnjenje</b><span>pokušaj prvo sam</span></div>
+        <div id="solBody"></div>
+        <div class="toolbar"><button class="btn" id="solCopy">Prepiši u editor</button></div>
+      </div>
+      <div class="pager">
+        <button class="btn" id="prevBtn">← Prethodni</button>
+        <button class="btn" id="nextBtn">Sljedeći →</button>
+      </div>
+    </main>
+
+    <aside class="lab" aria-label="Laboratorij">
+      <div class="panel">
+        <div class="ph"><b id="labTitle">Laboratorij</b><span id="labInfo"></span></div>
+        <div class="body" id="labBody"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-asm.js"></script>
+<script>
+// SQL8 – MySQL sloj nad SQLite bazom (sql.js), verzija za vježbaonicu 09 (dodani EXPLAIN FORMAT=TREE,
+// ANALYZE TABLE i histogrami stupaca). Izvorno za vježbaonicu 08:
+// indeksi (CREATE INDEX s prefiksom, ALTER TABLE … ADD/DROP INDEX, DROP INDEX … ON),
+// SHOW INDEX, DESCRIBE, SHOW TABLES, SHOW CREATE TABLE, INFORMATION_SCHEMA.STATISTICS
+// i EXPLAIN s pojednostavljenim MySQL optimizatorom (tipovi const, eq_ref, ref, range, index, ALL).
+const SQL8 = (() => {
+  const SCHEMA = 'unipu';
+  const META = new WeakMap(); // db -> { prefix: {idx: {col: n}}, fkIdx: Set }
+  const meta = db => { if (!META.has(db)) META.set(db, { prefix: {}, last: null, hist: new Set() }); return META.get(db); };
+  const q = (db, sql, p) => { const r = db.exec(sql, p); return r.length ? r[0].values : []; };
+  const qi = s => '"' + String(s).replace(/"/g, '""') + '"';
+  const lc = s => String(s).toLowerCase();
+
+  function err(no, state, msg) { const e = new Error(msg); e.mysql = `ERROR ${no} (${state}): ${msg}`; e.errno = no; return e; }
+
+  // ---------- funkcije ----------
+  function attach(db) {
+    const f = (n, fn) => db.create_function(n, fn);
+    f('database', () => SCHEMA);
+    f('version', () => '8.0.36 (vježbaonica)');
+    f('now', () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; });
+    f('concat', (...a) => a.some(x => x === null) ? null : a.join(''));
+    f('left', (s, n) => s == null ? null : String(s).slice(0, n));
+    f('right', (s, n) => s == null ? null : (n > 0 ? String(s).slice(-n) : ''));
+    f('char_length', s => s == null ? null : [...String(s)].length);
+    f('if', (c, a, b) => (c && c !== '0') ? a : b);
+    f('year', s => s == null ? null : parseInt(String(s).slice(0, 4), 10));
+    f('month', s => s == null ? null : parseInt(String(s).slice(5, 7), 10));
+    f('truncate', (x, d) => x == null ? null : Math.trunc(x * 10 ** d) / 10 ** d);
+    f('floor', x => x == null ? null : Math.floor(x));
+    f('ceil', x => x == null ? null : Math.ceil(x));
+    for (const [t, type] of tables(db)) if (type === 'table') autoFkIndexes(db, t);
+    db.exec("ATTACH DATABASE ':memory:' AS information_schema;");
+    db.exec(`CREATE TABLE information_schema.STATISTICS (TABLE_CATALOG TEXT, TABLE_SCHEMA TEXT, TABLE_NAME TEXT, NON_UNIQUE INTEGER, INDEX_SCHEMA TEXT, INDEX_NAME TEXT, SEQ_IN_INDEX INTEGER, COLUMN_NAME TEXT, CARDINALITY INTEGER, SUB_PART INTEGER, NULLABLE TEXT, INDEX_TYPE TEXT);
+             CREATE TABLE information_schema.TABLES (TABLE_SCHEMA TEXT, TABLE_NAME TEXT, TABLE_TYPE TEXT, ENGINE TEXT, TABLE_ROWS INTEGER);
+             CREATE TABLE information_schema.COLUMNS (TABLE_SCHEMA TEXT, TABLE_NAME TEXT, COLUMN_NAME TEXT, ORDINAL_POSITION INTEGER, IS_NULLABLE TEXT, DATA_TYPE TEXT, COLUMN_TYPE TEXT, COLUMN_KEY TEXT);`);
+    refresh(db);
+  }
+
+  // ---------- metapodaci ----------
+  function tables(db) { return q(db, "SELECT name, type, sql FROM main.sqlite_master WHERE type IN ('table','view') AND name NOT LIKE 'sqlite_%' ORDER BY name"); }
+  function findTable(db, name) { const r = q(db, "SELECT name, type FROM main.sqlite_master WHERE type IN ('table','view') AND lower(name) = lower(?)", [name]); return r.length ? { name: r[0][0], view: r[0][1] === 'view' } : null; }
+  function columns(db, t) {
+    return q(db, `PRAGMA main.table_info(${qi(t)})`).map(([cid, name, type, notnull, dflt, pk]) => ({ cid, name, type: type || '', notnull: !!notnull || pk > 0, pk }));
+  }
+  function typeInfo(decl) {
+    const m = /^\s*([A-Za-z]+)(?:\s*\(\s*(\d+)\s*(?:,\s*(\d+)\s*)?\))?/.exec(decl || '');
+    if (!m) return { t: '', ct: '' };
+    const t = lc(m[1]), a = m[2] != null ? +m[2] : null, b = m[3] != null ? +m[3] : null;
+    if (t === 'varchar' || t === 'char') return { t, len: a, ct: `${t}(${a})` };
+    if (t === 'numeric' || t === 'decimal') { const p = a ?? 10, s = b ?? 0; return { t: 'decimal', p, s, ct: `decimal(${p},${s})` }; }
+    if (t === 'int' || t === 'integer') return { t: 'int', ct: 'int' };
+    if (t === 'text') return { t: 'text', ct: 'text' };
+    if (t === 'date') return { t: 'date', ct: 'date' };
+    if (t === 'datetime' || t === 'timestamp') return { t, ct: t };
+    return { t, ct: t + (a != null ? `(${a}${b != null ? ',' + b : ''})` : '') };
+  }
+  const decBytes = d => Math.floor(d / 9) * 4 + [0, 1, 1, 2, 2, 3, 3, 4, 4, 4][d % 9];
+  function keyLen(col, sub) {
+    const ti = typeInfo(col.type); let n;
+    switch (ti.t) {
+      case 'int': n = 4; break;
+      case 'bigint': n = 8; break;
+      case 'smallint': n = 2; break;
+      case 'varchar': n = 4 * (sub || ti.len) + 2; break;
+      case 'char': n = 4 * (sub || ti.len); break;
+      case 'text': n = 4 * (sub || 0) + 2; break;
+      case 'decimal': n = decBytes(ti.p - ti.s) + decBytes(ti.s); break;
+      case 'date': n = 3; break;
+      case 'datetime': n = 5; break;
+      case 'timestamp': n = 4; break;
+      default: n = 8;
+    }
+    return n + (col.notnull ? 0 : 1);
+  }
+
+  // Indeksi tablice u MySQL obliku: PRIMARY, UNIQUE (ime po prvom stupcu) i stvoreni indeksi.
+  function indexes(db, t) {
+    const cols = columns(db, t), out = [];
+    const pk = cols.filter(c => c.pk > 0).sort((a, b) => a.pk - b.pk);
+    if (pk.length) out.push({ name: 'PRIMARY', unique: true, primary: true, cols: pk.map(c => ({ name: c.name, sub: null })) });
+    const pref = meta(db).prefix;
+    const list = q(db, `PRAGMA main.index_list(${qi(t)})`).reverse();
+    for (const [, iname, unique, origin] of list) {
+      if (origin === 'pk') continue;
+      const ic = q(db, `PRAGMA main.index_info(${qi(iname)})`).sort((a, b) => a[0] - b[0]).map(r => ({ name: r[2], sub: (pref[lc(iname)] || {})[lc(r[2])] || null }));
+      const name = origin === 'u' ? ic[0].name : (iname.includes('$') ? iname.slice(iname.indexOf('$') + 1) : iname);
+      out.push({ name, unique: !!unique, primary: false, cols: ic, sqlite: iname });
+    }
+    return out;
+  }
+
+  function refresh(db) {
+    for (const t of ['STATISTICS', 'TABLES', 'COLUMNS']) db.exec(`DELETE FROM information_schema.${t}`);
+    const ins = (t, row) => db.run(`INSERT INTO information_schema.${t} VALUES (${row.map(() => '?').join(',')})`, row);
+    for (const [name, type] of tables(db)) {
+      const view = type === 'view';
+      ins('TABLES', [SCHEMA, name, view ? 'VIEW' : 'BASE TABLE', view ? null : 'InnoDB', view ? null : q(db, `SELECT COUNT(*) FROM main.${qi(name)}`)[0][0]]);
+      const idx = view ? [] : indexes(db, name);
+      const first = new Map(); idx.forEach(i => { const c = lc(i.cols[0].name); if (!first.has(c)) first.set(c, i.primary ? 'PRI' : i.unique && i.cols.length === 1 ? 'UNI' : 'MUL'); });
+      columns(db, name).forEach(c => ins('COLUMNS', [SCHEMA, name, c.name, c.cid + 1, c.notnull ? 'NO' : 'YES', typeInfo(c.type).t, typeInfo(c.type).ct, first.get(lc(c.name)) || '']));
+      for (const i of idx) i.cols.forEach((c, k) => {
+        const card = q(db, `SELECT COUNT(DISTINCT ${i.cols.slice(0, k + 1).map(x => x.sub ? `substr(${qi(x.name)},1,${x.sub})` : qi(x.name)).join(' || char(1) || ')}) FROM main.${qi(name)}`)[0][0];
+        const col = columns(db, name).find(x => lc(x.name) === lc(c.name));
+        ins('STATISTICS', ['def', SCHEMA, name, i.unique ? 0 : 1, SCHEMA, i.name, k + 1, c.name, card, c.sub, col && !col.notnull ? 'YES' : '', 'BTREE']);
+      });
+    }
+  }
+
+  // ---------- leksički analizator ----------
+  const KW = new Set('select from where and or not join inner left right outer cross on as order by group having limit offset asc desc between in like is null distinct union exists case when then else end straight_join natural using all any some'.split(' '));
+  function tokenize(src) {
+    const T = []; let i = 0;
+    while (i < src.length) {
+      const c = src[i];
+      if (/\s/.test(c)) { i++; continue; }
+      if (c === '-' && src[i + 1] === '-' || c === '#') { while (i < src.length && src[i] !== '\n') i++; continue; }
+      if (c === '/' && src[i + 1] === '*') { const e = src.indexOf('*/', i + 2); i = e < 0 ? src.length : e + 2; continue; }
+      const s = i;
+      if (c === "'" || c === '"') {
+        let j = i + 1, v = '';
+        while (j < src.length) { if (src[j] === c) { if (src[j + 1] === c) { v += c; j += 2; continue; } break; } if (src[j] === '\\' && j + 1 < src.length) { v += src[j + 1]; j += 2; continue; } v += src[j++]; }
+        T.push({ k: 'str', v, s, e: j + 1 }); i = j + 1; continue;
+      }
+      if (c === '`') { const j = src.indexOf('`', i + 1); T.push({ k: 'id', v: src.slice(i + 1, j < 0 ? src.length : j), s, e: (j < 0 ? src.length : j + 1) }); i = j < 0 ? src.length : j + 1; continue; }
+      if (/[0-9]/.test(c) || (c === '.' && /[0-9]/.test(src[i + 1]))) { let j = i; while (j < src.length && /[0-9.eE]/.test(src[j])) j++; T.push({ k: 'num', v: src.slice(i, j), s, e: j }); i = j; continue; }
+      if (/[A-Za-z_À-ſ]/.test(c)) { let j = i; while (j < src.length && /[A-Za-z0-9_$À-ſ]/.test(src[j])) j++; const w = src.slice(i, j); T.push({ k: KW.has(lc(w)) ? 'kw' : 'id', v: w, u: lc(w), s, e: j }); i = j; continue; }
+      const two = src.slice(i, i + 2);
+      if (['<=', '>=', '<>', '!=', '||'].includes(two)) { T.push({ k: 'op', v: two, s, e: i + 2 }); i += 2; continue; }
+      T.push({ k: 'op', v: c, s, e: i + 1 }); i++;
+    }
+    return T;
+  }
+  const isKw = (t, ...w) => t && t.k === 'kw' && w.includes(t.u);
+  const isOp = (t, v) => t && t.k === 'op' && t.v === v;
+
+  // ---------- EXPLAIN ----------
+  const UNSUP = 'Vježbaonica prikazuje plan izvođenja samo za upite SELECT nad jednom tablicom ili jednostavne spojeve (JOIN … ON), bez podupita i UNION.';
+  function parseSelect(src) {
+    const T = tokenize(src);
+    if (!isKw(T[0], 'select')) throw err(1064, '42000', 'EXPLAIN u vježbaonici podržava samo naredbu SELECT.');
+    let depth = 0;
+    for (const t of T) { if (isOp(t, '(')) depth++; if (isOp(t, ')')) depth--; if (depth > 0 && isKw(t, 'select')) throw err(1235, '42000', UNSUP); if (isKw(t, 'union')) throw err(1235, '42000', UNSUP); }
+    // podjela na dijelove na razini 0
+    const at = (i, ...w) => isKw(T[i], ...w);
+    const parts = {}; let cur = 'select', start = 1; depth = 0;
+    const order = [];
+    for (let i = 1; i <= T.length; i++) {
+      const t = T[i];
+      if (t && isOp(t, '(')) depth++; if (t && isOp(t, ')')) depth--;
+      let nxt = null;
+      if (!t) nxt = 'end';
+      else if (depth === 0 && t.k === 'kw') {
+        if (t.u === 'from') nxt = 'from'; else if (t.u === 'where') nxt = 'where'; else if (t.u === 'having') nxt = 'having'; else if (t.u === 'limit') nxt = 'limit';
+        else if (t.u === 'group' && at(i + 1, 'by')) nxt = 'group'; else if (t.u === 'order' && at(i + 1, 'by')) nxt = 'order';
+      }
+      if (nxt) { parts[cur] = T.slice(start, i); order.push(cur); cur = nxt; start = i + ((nxt === 'group' || nxt === 'order') ? 2 : 1); if (nxt === 'end') break; }
+    }
+    if (!parts.from) throw err(1235, '42000', UNSUP);
+    // FROM: tablica [AS] alias { [INNER|LEFT] JOIN tablica [AS] alias ON uvjet | , tablica alias }
+    const F = parts.from, refs = [], onConds = []; let i = 0;
+    const readTable = () => {
+      const t = F[i]; if (!t || t.k !== 'id') throw err(1235, '42000', UNSUP); i++;
+      let alias = t.v;
+      if (isKw(F[i], 'as')) i++;
+      if (F[i] && F[i].k === 'id') { alias = F[i].v; i++; }
+      refs.push({ table: t.v, alias });
+    };
+    readTable();
+    while (i < F.length) {
+      if (isOp(F[i], ',')) { i++; readTable(); continue; }
+      if (isKw(F[i], 'inner', 'left', 'cross', 'straight_join')) { if (isKw(F[i], 'left')) refs.leftJoin = true; i++; if (isKw(F[i], 'outer')) i++; }
+      if (isKw(F[i], 'join') || isKw(F[i - 1], 'straight_join')) { if (isKw(F[i], 'join')) i++; readTable();
+        if (isKw(F[i], 'on')) { i++; const s0 = i; let d = 0; while (i < F.length && !(d === 0 && (isKw(F[i], 'join', 'inner', 'left', 'cross') || isOp(F[i], ',')))) { if (isOp(F[i], '(')) d++; if (isOp(F[i], ')')) d--; i++; } onConds.push(F.slice(s0, i)); }
+        else if (isKw(F[i], 'using')) throw err(1235, '42000', UNSUP);
+        continue; }
+      throw err(1235, '42000', UNSUP);
+    }
+    return { src, T, parts, refs, onConds };
+  }
+
+  // Podjela uvjeta na konjunkte (AND na razini 0; AND unutar BETWEEN pripada BETWEEN-u).
+  function conjuncts(toks) {
+    const out = []; let cur = [], d = 0, betw = false;
+    for (const t of toks) {
+      if (isOp(t, '(')) d++; if (isOp(t, ')')) d--;
+      if (d === 0 && isKw(t, 'between')) betw = true;
+      if (d === 0 && isKw(t, 'and')) { if (betw) { betw = false; cur.push(t); continue; } out.push(cur); cur = []; continue; }
+      cur.push(t);
+    }
+    if (cur.length) out.push(cur);
+    return out.filter(c => c.length);
+  }
+  const strip = c => { while (c.length > 2 && isOp(c[0], '(') && isOp(c[c.length - 1], ')')) { let d = 0, ok = true; for (let k = 0; k < c.length - 1; k++) { if (isOp(c[k], '(')) d++; if (isOp(c[k], ')')) d--; if (d === 0) { ok = false; break; } } if (!ok) break; c = c.slice(1, -1); } return c; };
+
+  // Prepoznaje stupac (alias.stupac ili stupac) na početku niza tokena; vraća {ref, col, n}.
+  function colAt(toks, k) {
+    const t = toks[k]; if (!t || t.k !== 'id') return null;
+    if (isOp(toks[k + 1], '(')) return null; // poziv funkcije
+    if (isOp(toks[k + 1], '.') && toks[k + 2] && toks[k + 2].k === 'id') return { q: t.v, col: toks[k + 2].v, n: 3 };
+    return { q: null, col: t.v, n: 1 };
+  }
+  const hasCol = toks => toks.some((t, k) => t.k === 'id' && !isOp(toks[k + 1], '(') && !isOp(toks[k - 1], '.') || (t.k === 'id' && isOp(toks[k - 1], '.')));
+  const constExpr = toks => toks.length > 0 && !toks.some((t, k) => t.k === 'id' && !isOp(toks[k + 1], '('));
+
+  // Klasifikacija konjunkta: {kind:'eq'|'range'|'in'|'null'|'join'|'other', cols:[...], text}
+  function classify(c, src) {
+    c = strip(c);
+    const text = src.slice(c[0].s, c[c.length - 1].e);
+    const a = colAt(c, 0);
+    const refsIn = []; c.forEach((t, k) => { const x = colAt(c, k); if (x && !(isOp(c[k - 1], '.'))) refsIn.push(x); });
+    const base = { text, refs: refsIn };
+    if (c.some(t => isKw(t, 'or'))) return { ...base, kind: 'other' };
+    if (a) {
+      const rest = c.slice(a.n), op = rest[0];
+      if (op && op.k === 'op' && ['=', '<', '>', '<=', '>=', '<>', '!='].includes(op.v)) {
+        const rhs = rest.slice(1), b = colAt(rhs, 0);
+        if (b && b.n === rhs.length && op.v === '=') return { ...base, kind: 'join', a, b };
+        if (constExpr(rhs)) return { ...base, kind: op.v === '=' ? 'eq' : (op.v === '<>' || op.v === '!=') ? 'ne' : 'range', col: a, numLit: rhs.every(t => t.k === 'num' || (t.k === 'op' && t.v !== "'")) && rhs.some(t => t.k === 'num') };
+      }
+      if (isKw(op, 'between') && constExpr(rest.slice(1).filter(t => !isKw(t, 'and')))) return { ...base, kind: 'range', between: true, col: a };
+      if (isKw(op, 'in') && isOp(rest[1], '(') && constExpr(rest.slice(2, -1).filter(t => !isOp(t, ',')))) { const n = rest.slice(2, -1).filter(t => !isOp(t, ',')).length; return { ...base, kind: n === 1 ? 'eq' : 'in', n, col: a }; }
+      if (isKw(op, 'like') && rest[1] && rest[1].k === 'str') { const v = rest[1].v; return { ...base, kind: /^[^%_]/.test(v) ? 'range' : 'other', like: true, col: a }; }
+      if (isKw(op, 'is') && isKw(rest[1], 'null')) return { ...base, kind: 'eq', isnull: true, col: a };
+      if (isKw(op, 'is') && isKw(rest[1], 'not')) return { ...base, kind: 'other', col: a };
+    }
+    // literal op stupac
+    const last = c.length; const b2 = (() => { for (let k = 0; k < c.length; k++) { const x = colAt(c, k); if (x && k + x.n === last) return { x, k }; } return null; })();
+    if (b2 && b2.k >= 2) { const op = c[b2.k - 1]; const lhs = c.slice(0, b2.k - 1); if (op.k === 'op' && constExpr(lhs) && ['=', '<', '>', '<=', '>='].includes(op.v)) return { ...base, kind: op.v === '=' ? 'eq' : 'range', col: b2.x }; }
+    return { ...base, kind: 'other' };
+  }
+
+  function explain(db, src) {
+    const P = parseSelect(src);
+    const R = P.refs.map(r => {
+      const t = findTable(db, r.table);
+      if (!t) throw err(1146, '42S02', `Table '${SCHEMA}.${r.table}' doesn't exist`);
+      if (t.view) throw err(1235, '42000', 'Vježbaonica ne prikazuje plan za upite nad pogledima.');
+      return { ...r, table: t.name, cols: columns(db, t.name), idx: indexes(db, t.name), N: q(db, `SELECT COUNT(*) FROM main.${qi(t.name)}`)[0][0] };
+    });
+    const resolve = c => {
+      const cands = R.filter(r => c.q ? lc(r.alias) === lc(c.q) || lc(r.table) === lc(c.q) : r.cols.some(x => lc(x.name) === lc(c.col)));
+      if (!cands.length) throw err(1054, '42S22', `Unknown column '${c.q ? c.q + '.' : ''}${c.col}' in 'where clause'`);
+      if (cands.length > 1) throw err(1052, '23000', `Column '${c.col}' in where clause is ambiguous`);
+      const r = cands[0]; const col = r.cols.find(x => lc(x.name) === lc(c.col));
+      if (!col) throw err(1054, '42S22', `Unknown column '${c.q ? c.q + '.' : ''}${c.col}' in 'where clause'`);
+      return { r, col: col.name };
+    };
+    const conds = [];
+    for (const ct of P.onConds) conjuncts(ct).forEach(c => conds.push(classify(c, src)));
+    if (P.parts.where) conjuncts(P.parts.where).forEach(c => conds.push(classify(c, src)));
+    for (const c of conds) {
+      if (c.kind === 'join') { c.ra = resolve(c.a); c.rb = resolve(c.b); if (c.ra.r === c.rb.r) { c.kind = 'other'; c.owner = c.ra.r; } }
+      else if (c.col) {
+        const x = resolve(c.col); c.owner = x.r; c.cname = x.col;
+        const ct = typeInfo(x.r.cols.find(y => lc(y.name) === lc(x.col)).type).t;
+        if (['varchar', 'char', 'text'].includes(ct) && c.numLit) { c.mismatch = c.kind; c.kind = 'other'; }
+      }
+      else { const owners = [...new Set(c.refs.map(x => resolve(x).r))]; c.owner = owners.length === 1 ? owners[0] : null; c.multi = owners; }
+    }
+    // stupci koje upit koristi po tablici (za pokrivajući indeks)
+    const used = new Map(R.map(r => [r, new Set()])); let star = false;
+    const sel = P.parts.select || [];
+    sel.forEach((t, k) => { if (isOp(t, '*')) { if (isOp(sel[k - 1], '.')) { const al = sel[k - 2].v; R.filter(r => lc(r.alias) === lc(al)).forEach(r => r.star = true); } else if (!isOp(sel[k - 1], '(')) star = true; } });
+    const addRefs = toks => toks.forEach((t, k) => { const x = colAt(toks, k); if (x && !isOp(toks[k - 1], '.')) { try { const r = resolve(x); used.get(r.r).add(lc(r.col)); } catch (e) { if (e.errno === 1054 && toks === sel) { /* alias u SELECT-u */ } else if (e.errno === 1054) throw e; } } });
+    ['select', 'where', 'group', 'order', 'having'].forEach(p => P.parts[p] && addRefs(P.parts[p]));
+    P.onConds.forEach(addRefs);
+    if (star) R.forEach(r => r.star = true);
+    const orderCols = []; if (P.parts.order) { const O = P.parts.order; for (let k = 0; k < O.length; k++) { const x = colAt(O, k); if (x && !isOp(O[k - 1], '.')) { try { orderCols.push({ ...resolve(x), desc: isKw(O[k + x.n], 'desc') }); } catch (e) { } k += x.n - 1; } } }
+    const groupCols = []; if (P.parts.group) { const G = P.parts.group; for (let k = 0; k < G.length; k++) { const x = colAt(G, k); if (x && !isOp(G[k - 1], '.')) { try { groupCols.push(resolve(x)); } catch (e) { } k += x.n - 1; } } }
+    const limit = P.parts.limit ? +((P.parts.limit.find(t => t.k === 'num') || {}).v || 0) : null;
+
+    const count = (r, cs) => { if (!cs.length) return r.N; const sql = `SELECT COUNT(*) FROM main.${qi(r.table)} AS ${qi(r.alias)} WHERE ${cs.map(c => '(' + c.text.replace(/`/g, '"') + ')').join(' AND ')}`; try { return q(db, sql)[0][0]; } catch (e) { return Math.round(r.N / 3); } };
+    const covers = (r, idx) => { if (r.star) return false; const have = new Set(idx.cols.filter(c => !c.sub).map(c => lc(c.name))); const pk = r.idx.find(i => i.primary); if (pk) pk.cols.forEach(c => have.add(lc(c.name))); return [...used.get(r)].every(c => have.has(c)); };
+    const defaultSel = c => c.kind === 'eq' ? 0.1 : c.between || c.like ? 0.1111 : c.kind === 'in' ? Math.min(0.5, 0.1 * c.n) : c.kind === 'range' ? 0.3333 : c.kind === 'ne' ? 0.9 : 0.1;
+    const indexedCol = (r, col) => r.idx.some(i => lc(i.cols[0].name) === lc(col));
+
+    // pristup jednoj tablici (s konjunktima koji ovise samo o njoj i o već pročitanim tablicama)
+    function access(r, prev) {
+      const local = conds.filter(c => c.owner === r && c.kind !== 'join');
+      const joins = conds.filter(c => c.kind === 'join' && ((c.ra.r === r && prev.includes(c.rb.r)) || (c.rb.r === r && prev.includes(c.ra.r))))
+        .map(c => c.ra.r === r ? { col: c.ra.col, other: c.rb } : { col: c.rb.col, other: c.ra });
+      const allPrevConst = prev.length > 0 && prev.every(p => p.plan && p.plan.type === 'const');
+      const cands = [];
+      for (const ix of r.idx) {
+        const eq = []; let k = 0, range = null, refs = [], disp = [], constJ = [];
+        for (; k < ix.cols.length; k++) {
+          const cn = lc(ix.cols[k].name);
+          const e = local.find(c => c.kind === 'eq' && lc(c.cname) === cn);
+          const j = joins.find(x => lc(x.col) === cn);
+          if (e) { eq.push(e); refs.push('const'); disp.push((/=\s*([\s\S]+)$/.exec(e.text.replace(/\s+/g, ' ').trim()) || [0, '?'])[1]); continue; }
+          if (j) {
+            eq.push({ join: j }); refs.push(allPrevConst ? 'const' : `${SCHEMA}.${j.other.r.alias}.${j.other.col}`);
+            if (allPrevConst) {
+              const o = j.other.r, oc = (o.plan.used || []).map(c => '(' + c.text.replace(/`/g, '"') + ')');
+              const sub = `(SELECT ${qi(o.alias)}.${qi(j.other.col)} FROM main.${qi(o.table)} AS ${qi(o.alias)}${oc.length ? ' WHERE ' + oc.join(' AND ') : ''} LIMIT 1)`;
+              constJ.push({ text: `${qi(r.alias)}.${qi(ix.cols[k].name)} = ${sub}` });
+              let v = null; try { v = q(db, 'SELECT ' + sub)[0][0]; } catch (e2) { }
+              disp.push(v == null ? '?' : typeof v === 'number' ? String(v) : `'${v}'`);
+            } else disp.push(`${j.other.r.alias}.${j.other.col}`);
+            continue;
+          }
+          break;
+        }
+        if (k < ix.cols.length) { const cn = lc(ix.cols[k].name); range = local.filter(c => (c.kind === 'range' || c.kind === 'in') && lc(c.cname) === cn); if (!range.length) range = null; }
+        if (!eq.length && !range) continue;
+        const isJoin = eq.some(e => e.join);
+        const full = ix.unique && eq.length === ix.cols.length && !range && !ix.cols.some(c => c.sub);
+        let type = full ? (isJoin && !allPrevConst ? 'eq_ref' : 'const') : (range ? 'range' : 'ref');
+        const usedConds = [...eq.filter(e => !e.join), ...(range || [])];
+        let rows;
+        if (type === 'const' || type === 'eq_ref') rows = 1;
+        else if (isJoin && !allPrevConst) { const cols = ix.cols.slice(0, eq.length).map(c => qi(c.name)).join(" || char(1) || "); const dist = q(db, `SELECT COUNT(DISTINCT ${cols}) FROM main.${qi(r.table)}`)[0][0] || 1; rows = Math.max(1, Math.round(count(r, usedConds) / dist)); }
+        else rows = Math.max(1, count(r, [...usedConds, ...constJ]));
+        const nUsed = eq.length + (range ? 1 : 0);
+        const klen = ix.cols.slice(0, nUsed).reduce((s, c) => s + keyLen(r.cols.find(x => lc(x.name) === lc(c.name)), c.sub), 0);
+        const cov = covers(r, ix);
+        const rest = local.filter(c => !usedConds.includes(c));
+        cands.push({ ix, type, rows, klen, ref: range ? null : refs.join(','), disp, cov, used: usedConds, rest, isJoin, cost: type === 'const' ? 0 : rows * (cov ? 0.2 : 1) });
+      }
+      const filteredOf = (rest, base) => {
+        let f = 1;
+        for (const c of rest) {
+          if (c.owner === r && c.cname && !c.mismatch && ['eq', 'range', 'in'].includes(c.kind) && (indexedCol(r, c.cname) || meta(db).hist.has(lc(r.table + '.' + c.cname))) && base > 0) { const n = count(r, [c]); f *= Math.min(1, n / r.N); }
+          else f *= defaultSel(c);
+        }
+        return Math.round(f * 10000) / 100;
+      };
+      // najbolji indeks
+      cands.sort((a, b) => a.cost - b.cost || a.klen - b.klen);
+      const scanCost = r.N;
+      const possible = [...new Set([...cands.map(c => c.ix.name), ...r.idx.filter(ix => local.some(c => c.mismatch && lc(c.cname) === lc(ix.cols[0].name))).map(ix => ix.name)])];
+      // const bez reda
+
+      // Indeks koji nije pokrivajući isplati se samo ako uvjet obuhvaća manje od ~30 % redova (pojednostavljeni model troška).
+      const viable = c => c.type === 'const' || c.type === 'eq_ref' || c.cov || (c.isJoin && c.type === 'ref') || c.rows < 0.3 * scanCost;
+      const best = cands.filter(viable)[0];
+      if (best && best.type === 'const' && !best.isJoin && count(r, best.used) === 0) return { noMatch: true };
+      if (best) {
+        const extra = [];
+        const icp = !best.ix.primary && !best.cov;
+        if (best.rest.length) extra.push(icp && (best.type === 'range' || best.type === 'ref') && best.rest.every(c => best.ix.cols.some(x => lc(x.name) === lc(c.cname))) ? 'Using index condition' : 'Using where');
+        else if (best.type === 'range') extra.push(icp ? 'Using index condition' : 'Using where');
+        if (best.cov) extra.push('Using index');
+        return { type: best.type, possible, key: best.ix.name, key_len: best.klen, ref: best.ref, rows: best.rows, filtered: best.rest.length ? filteredOf(best.rest, best.rows) : 100, extra, ix: best.ix, used: best.used, disp: best.disp };
+      }
+      // bez korisnog uvjeta: pokrivajući indeks → index (puni prolaz indeksom)
+      const extra = []; const hasWhere = local.length > 0 || joins.length > 0;
+      const covIx = r.idx.filter(ix => !ix.primary && covers(r, ix)).sort((a, b) => a.cols.length - b.cols.length)[0];
+      if (covIx && !joins.length) {
+        if (local.length) extra.push('Using where'); extra.push('Using index');
+        return { type: 'index', possible: possible.length ? possible : null, key: covIx.name, key_len: covIx.cols.reduce((s, c) => s + keyLen(r.cols.find(x => lc(x.name) === lc(c.name)), c.sub), 0), ref: null, rows: r.N, filtered: local.length ? filteredOf(local, r.N) : 100, extra, ix: covIx };
+      }
+      if (hasWhere) extra.push('Using where');
+      if (joins.length) extra.push('Using join buffer (hash join)');
+      const hj = joins.map(j => `${r.alias}.${j.col} = ${j.other.r.alias}.${j.other.col}`);
+      let filt = local.length ? filteredOf(local, r.N) : 100;
+      if (joins.length) filt = Math.round(filt * 10) / 100;
+      return { type: 'ALL', possible: possible.length ? possible : null, key: null, key_len: null, ref: null, rows: r.N, filtered: filt, extra, ix: null, hj: joins.length ? hj : null };
+    }
+
+    // redoslijed spajanja: probaj sve permutacije (najviše 4 tablice)
+    const perms = a => a.length <= 1 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p]));
+    let bestPlan = null;
+    const orders = R.length <= 4 && !P.refs.leftJoin ? perms(R) : [R];
+    for (const ord of orders) {
+      let cost = 0, outer = 1; const prev = []; const plan = [];
+      for (const r of ord) { r.plan = null; const a = access(r, prev); r.plan = a; plan.push({ r, a }); if (a.noMatch) { cost = -1; break; } const rr = a.rows * (a.filtered / 100); cost += outer * (a.type === 'ALL' && prev.length ? a.rows * 0.1 : a.type === 'const' ? 0 : a.rows); outer *= Math.max(1, rr); prev.push(r); }
+      if (!bestPlan || cost < bestPlan.cost) bestPlan = { cost, plan: plan.map(p => ({ r: p.r, a: p.a })) };
+    }
+    const cols = ['id', 'select_type', 'table', 'partitions', 'type', 'possible_keys', 'key', 'key_len', 'ref', 'rows', 'filtered', 'Extra'];
+    if (bestPlan.plan.some(p => p.a.noMatch)) {
+      return { columns: cols, values: [[1, 'SIMPLE', null, null, null, null, null, null, null, null, null, 'no matching row in const table']], dec: { 10: 2 }, plan: bestPlan.plan, noMatch: true };
+    }
+    // ORDER BY / GROUP BY
+    const first = bestPlan.plan[0];
+    const sortedBy = (a, colsReq) => { if (!a.ix || !colsReq.length) return false; const ixc = a.ix.cols.map(c => lc(c.name)); const eqN = a.type === 'ref' || a.type === 'const' ? (a.ref || '').split(',').length : a.type === 'range' ? (a.key_len ? 0 : 0) : 0; const tail = ixc.slice(eqN); return colsReq.every((c, k) => lc(c.col) === tail[k]) || colsReq.every((c, k) => lc(c.col) === ixc[k]); };
+    if (groupCols.length && !(groupCols.every(g => g.r === first.r) && sortedBy(first.a, groupCols))) first.a.extra.push('Using temporary');
+    if (orderCols.length && !(orderCols.every(o => o.r === first.r) && sortedBy(first.a, orderCols))) {
+      // ORDER BY po primarnom ključu bez uvjeta: puni prolaz po PRIMARY
+      const pk = first.r.idx.find(i => i.primary);
+      if (first.a.type === 'ALL' && !conds.some(c => c.owner === first.r) && pk && orderCols.every((o, k) => o.r === first.r && pk.cols[k] && lc(pk.cols[k].name) === lc(o.col)) && bestPlan.plan.length === 1) {
+        Object.assign(first.a, { type: 'index', key: 'PRIMARY', key_len: pk.cols.reduce((s, c) => s + keyLen(first.r.cols.find(x => lc(x.name) === lc(c.name)), null), 0), ix: pk });
+      } else first.a.extra.push('Using filesort');
+    }
+    const values = bestPlan.plan.map(({ r, a }) => [1, 'SIMPLE', r.alias, null, a.type, a.possible ? a.possible.join(',') : null, a.key, a.key_len == null ? null : String(a.key_len), a.ref, a.rows, a.filtered, a.extra.length ? a.extra.join('; ') : null]);
+    // FORMAT=TREE (bez troška; samo procjena broja redova)
+    const tree = (() => {
+      const A = s => s.replace(/\s+/g, ' ').trim();
+      const leaf = ({ r, a }) => {
+        const local = conds.filter(c => c.owner === r && c.kind !== 'join');
+        const rest = local.filter(c => !(a.used || []).includes(c));
+        const on = r.alias;
+        const cov = a.extra.includes('Using index');
+        const refTxt = () => { const ix = r.idx.find(i => i.name === a.key); return (a.disp || []).map((v, k) => `${ix.cols[k].name}=${v}`).join(', '); };
+        let line;
+        if (a.type === 'const') line = 'Rows fetched before execution';
+        else if (a.type === 'ALL') line = `Table scan on ${on}`;
+        else if (a.type === 'index') line = `${cov ? 'Covering index' : 'Index'} scan on ${on} using ${a.key}`;
+        else if (a.type === 'range') line = `${cov ? 'Covering index' : 'Index'} range scan on ${on} using ${a.key}`;
+        else if (a.type === 'eq_ref') line = `Single-row ${cov ? 'covering ' : ''}index lookup on ${on} using ${a.key} (${refTxt()})`;
+        else line = `${cov ? 'Covering index' : 'Index'} lookup on ${on} using ${a.key} (${refTxt()})`;
+        let node = { t: `${line}  (rows=${a.rows})`, k: [] };
+        if (rest.length && a.type !== 'const') node = { t: `Filter: ${rest.map(c => '(' + A(c.text) + ')').join(' and ')}  (rows=${Math.max(1, Math.round(a.rows * a.filtered / 100))})`, k: [node] };
+        return node;
+      };
+      const P0 = bestPlan.plan; let root = leaf(P0[0]); let est = Math.max(1, P0[0].a.rows * P0[0].a.filtered / 100);
+      for (const step of P0.slice(1)) {
+        est = Math.max(1, est * step.a.rows * step.a.filtered / 100);
+        if (step.a.hj) {
+          const local = conds.filter(c => c.owner === step.r && c.kind !== 'join');
+          let probe = { t: `Table scan on ${step.r.alias}  (rows=${step.a.rows})`, k: [] };
+          if (local.length) probe = { t: `Filter: ${local.map(c => '(' + A(c.text) + ')').join(' and ')}  (rows=${Math.max(1, Math.round(step.a.rows * step.a.filtered * 10 / 100))})`, k: [probe] };
+          root = { t: `${P.refs.leftJoin ? 'Left' : 'Inner'} hash join (${step.a.hj.join(') and (')})  (rows=${Math.round(est)})`, k: [probe, { t: 'Hash', k: [root] }] };
+        }
+        else root = { t: `Nested loop ${P.refs.leftJoin ? 'left' : 'inner'} join  (rows=${Math.round(est)})`, k: [root, leaf(step)] };
+      }
+      if (P0[0].a.extra.includes('Using temporary')) root = { t: 'Table scan on <temporary>', k: [{ t: 'Aggregate using temporary table', k: [root] }] };
+      else if (groupCols.length) root = { t: 'Group aggregate', k: [root] };
+      if (P0[0].a.extra.includes('Using filesort')) root = { t: `Sort: ${orderCols.map(o => (P0.length > 1 ? o.r.alias + '.' : '') + o.col + (o.desc ? ' DESC' : '')).join(', ')}`, k: [root] };
+      if (limit != null) root = { t: `Limit: ${limit} row(s)`, k: [root] };
+      const out = []; const walk = (n, d) => { out.push(' '.repeat(4 * d) + '-> ' + n.t); n.k.forEach(c => walk(c, d + 1)); }; walk(root, 0);
+      return out.join('\n');
+    })();
+    return { columns: cols, values, dec: { 10: 2 }, tree, plan: bestPlan.plan.map(({ r, a }) => ({ table: r.table, alias: r.alias, N: r.N, ...a, ix: a.ix ? a.ix.name : null })), limit };
+  }
+
+  // ---------- DDL za indekse ----------
+  function createIndex(db, name, table, colsSrc, unique) {
+    const t = findTable(db, table); if (!t || t.view) throw err(1146, '42S02', `Table '${SCHEMA}.${table}' doesn't exist`);
+    const tcols = columns(db, t.name);
+    if (indexes(db, t.name).some(i => lc(i.name) === lc(name))) throw err(1061, '42000', `Duplicate key name '${name}'`);
+    const parts = []; const pref = {};
+    for (const raw of splitTop(colsSrc)) {
+      const m = /^\s*`?(\w+)`?\s*(?:\(\s*(\d+)\s*\))?\s*(ASC|DESC)?\s*$/i.exec(raw);
+      if (!m) throw err(1064, '42000', `You have an error in your SQL syntax near '${raw.trim()}'`);
+      const col = tcols.find(c => lc(c.name) === lc(m[1]));
+      if (!col) throw err(1072, '42000', `Key column '${m[1]}' doesn't exist in table`);
+      const ti = typeInfo(col.type);
+      if (m[2]) {
+        if (!['varchar', 'char', 'text'].includes(ti.t)) throw err(1089, 'HY000', 'Incorrect prefix key; the used key part isn\'t a string, the used length is longer than the key part, or the storage engine doesn\'t support unique prefix keys');
+        if (ti.len && +m[2] > ti.len) throw err(1089, 'HY000', 'Incorrect prefix key; the used key part isn\'t a string, the used length is longer than the key part, or the storage engine doesn\'t support unique prefix keys');
+        if (+m[2] < (ti.len || Infinity)) pref[lc(col.name)] = +m[2];
+      } else if (ti.t === 'text') throw err(1170, '42000', `BLOB/TEXT column '${col.name}' used in key specification without a key length`);
+      parts.push(qi(col.name) + (m[3] ? ' ' + m[3].toUpperCase() : ''));
+    }
+    const iname = `${t.name}$${name}`;
+    db.exec(`CREATE ${unique ? 'UNIQUE ' : ''}INDEX main.${qi(iname)} ON ${qi(t.name)} (${parts.join(', ')})`);
+    if (Object.keys(pref).length) meta(db).prefix[lc(iname)] = pref;
+  }
+  function dropIndex(db, name, table) {
+    const t = findTable(db, table); if (!t) throw err(1146, '42S02', `Table '${SCHEMA}.${table}' doesn't exist`);
+    if (lc(name) === 'primary') throw err(1091, '42000', "Vježbaonica ne briše primarni ključ (ALTER TABLE … DROP PRIMARY KEY).");
+    const ix = indexes(db, t.name).find(i => lc(i.name) === lc(name));
+    if (!ix || !ix.sqlite || /^sqlite_autoindex/.test(ix.sqlite)) throw err(1091, '42000', `Can't DROP '${name}'; check that column/key exists`);
+    const fkCols = q(db, `PRAGMA main.foreign_key_list(${qi(t.name)})`).map(r => lc(r[3]));
+    const others = indexes(db, t.name).filter(i => i !== ix);
+    if (fkCols.includes(lc(ix.cols[0].name)) && !others.some(i => lc(i.cols[0].name) === lc(ix.cols[0].name))) throw err(1553, 'HY000', `Cannot drop index '${name}': needed in a foreign key constraint`);
+    db.exec(`DROP INDEX main.${qi(ix.sqlite)}`); delete meta(db).prefix[lc(ix.sqlite)];
+  }
+  function splitTop(s) { const out = []; let d = 0, cur = ''; for (const c of s) { if (c === '(') d++; if (c === ')') d--; if (c === ',' && d === 0) { out.push(cur); cur = ''; } else cur += c; } if (cur.trim()) out.push(cur); return out; }
+
+  // CREATE TABLE s MySQL INDEX/KEY stavkama: makni ih iz tablice i stvori kao zasebne indekse.
+  function createTable(db, s) {
+    const m = /^CREATE\s+TABLE\s+(IF\s+NOT\s+EXISTS\s+)?`?(\w+)`?\s*\(([\s\S]*)\)\s*([\s\S]*)$/i.exec(s);
+    if (!m) return null;
+    const items = splitTop(m[3]); const keep = [], idx = [];
+    for (const it of items) {
+      const x = /^\s*(UNIQUE\s+)?(?:INDEX|KEY)\s+`?(\w+)`?\s*\(([\s\S]*)\)\s*$/i.exec(it);
+      if (x && !/^\s*PRIMARY/i.test(it)) idx.push({ unique: !!x[1], name: x[2], cols: x[3] }); else keep.push(it);
+    }
+    const tail = m[4].replace(/\bENGINE\s*=\s*\w+/ig, '').replace(/\b(DEFAULT\s+)?(CHARSET|CHARACTER\s+SET)\s*=?\s*\w+/ig, '').replace(/\bCOLLATE\s*=?\s*\w+/ig, '').trim();
+    const body = keep.join(',').replace(/\bAUTO_INCREMENT\b/ig, '').replace(/`/g, '"');
+    db.exec(`CREATE TABLE ${m[1] || ''}main.${qi(m[2])} (${body}) ${tail.replace(/;$/, '')}`);
+    for (const i of idx) createIndex(db, i.name, m[2], i.cols, i.unique);
+    autoFkIndexes(db, m[2]);
+    return { msg: 'Query OK, 0 rows affected' };
+  }
+  // InnoDB stvara indeks za strani ključ ako ga nema (ime = prvi stupac).
+  function autoFkIndexes(db, t) {
+    const fks = q(db, `PRAGMA main.foreign_key_list(${qi(t)})`);
+    const ids = [...new Set(fks.map(f => f[0]))];
+    for (const id of ids) {
+      const cols = fks.filter(f => f[0] === id).sort((a, b) => a[1] - b[1]).map(f => f[3]);
+      const has = indexes(db, t).some(i => i.cols.slice(0, cols.length).every((c, k) => lc(c.name) === lc(cols[k])));
+      if (!has) { let name = cols[0], n = 2; while (indexes(db, t).some(i => lc(i.name) === lc(name))) name = cols[0] + '_' + n++; db.exec(`CREATE INDEX main.${qi(t + '$' + name)} ON ${qi(t)} (${cols.map(qi).join(', ')})`); }
+    }
+  }
+
+  function showCreate(db, t) {
+    const cols = columns(db, t.name), idx = indexes(db, t.name), fks = q(db, `PRAGMA main.foreign_key_list(${qi(t.name)})`);
+    const pref = c => ({ int: 'int', decimal: null })[c] ;
+    const lines = cols.map(c => `  \`${c.name}\` ${typeInfo(c.type).ct}${c.notnull ? ' NOT NULL' : ' DEFAULT NULL'}`);
+    for (const i of idx) lines.push(i.primary ? `  PRIMARY KEY (${i.cols.map(c => '`' + c.name + '`').join(',')})` : `  ${i.unique ? 'UNIQUE ' : ''}KEY \`${i.name}\` (${i.cols.map(c => '`' + c.name + '`' + (c.sub ? `(${c.sub})` : '')).join(',')})`);
+    const ids = [...new Set(fks.map(f => f[0]))].sort((a, b) => b - a);
+    ids.forEach((id, k) => { const f = fks.filter(x => x[0] === id).sort((a, b) => a[1] - b[1]); lines.push(`  CONSTRAINT \`${t.name}_ibfk_${k + 1}\` FOREIGN KEY (${f.map(x => '`' + x[3] + '`').join(',')}) REFERENCES \`${f[0][2]}\` (${f.map(x => '`' + (x[4] || indexes(db, f[0][2]).find(i => i.primary).cols[x[1]].name) + '`').join(',')})`); });
+    return `CREATE TABLE \`${t.name}\` (\n${lines.join(',\n')}\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci`;
+  }
+
+  // ---------- izvođenje ----------
+  function split(src) {
+    const out = []; let cur = '', i = 0, qch = null;
+    while (i < src.length) {
+      const c = src[i], n = src[i + 1];
+      if (qch) { cur += c; if (c === '\\' && qch !== '`') { cur += n || ''; i += 2; continue; } if (c === qch) { if (n === qch) { cur += n; i += 2; continue; } qch = null; } i++; continue; }
+      if (c === '-' && n === '-' || c === '#') { while (i < src.length && src[i] !== '\n') i++; continue; }
+      if (c === '/' && n === '*') { const e = src.indexOf('*/', i + 2); i = e < 0 ? src.length : e + 2; continue; }
+      if (c === "'" || c === '"' || c === '`') { qch = c; cur += c; i++; continue; }
+      if (c === ';') { if (cur.trim()) out.push(cur.trim()); cur = ''; i++; continue; }
+      cur += c; i++;
+    }
+    if (cur.trim()) out.push(cur.trim());
+    return out;
+  }
+
+  function translateError(e) {
+    const m = e.message || String(e); let x;
+    if ((x = /no such table: (?:main\.|information_schema\.)?(\S+)/.exec(m))) return err(1146, '42S02', `Table '${SCHEMA}.${x[1]}' doesn't exist`);
+    if ((x = /no such column: (\S+)/.exec(m))) return err(1054, '42S22', `Unknown column '${x[1]}' in 'field list'`);
+    if ((x = /near "([^"]*)": syntax error/.exec(m))) return err(1064, '42000', `You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '${x[1]}'`);
+    if (/incomplete input/.test(m)) return err(1064, '42000', 'You have an error in your SQL syntax; naredba je nepotpuna');
+    if ((x = /UNIQUE constraint failed: (\S+)/.exec(m))) return err(1062, '23000', `Duplicate entry for key '${x[1]}'`);
+    if (/FOREIGN KEY constraint failed/.test(m)) return err(1452, '23000', 'Cannot add or update a child row: a foreign key constraint fails');
+    if ((x = /NOT NULL constraint failed: (\S+)/.exec(m))) return err(1048, '23000', `Column '${x[1].split('.').pop()}' cannot be null`);
+    if ((x = /table "?(\S+?)"? already exists/.exec(m))) return err(1050, '42S01', `Table '${x[1]}' already exists`);
+    if ((x = /index (\S+) already exists/.exec(m))) return err(1061, '42000', `Duplicate key name '${x[1]}'`);
+    if ((x = /ambiguous column name: (\S+)/.exec(m))) return err(1052, '23000', `Column '${x[1]}' in field list is ambiguous`);
+    if ((x = /no such function: (\S+)/.exec(m))) return err(1305, '42000', `FUNCTION ${SCHEMA}.${x[1]} does not exist`);
+    return err(1105, 'HY000', m);
+  }
+
+  // ---------- ANALYZE TABLE i histogrami ----------
+  function analyze(db, rest) {
+    let m; const cols = ['Table', 'Op', 'Msg_type', 'Msg_text'];
+    if ((m = /^`?(\w+)`?\s+(UPDATE|DROP)\s+HISTOGRAM\s+ON\s+([\w`,\s]+?)(?:\s+WITH\s+(\d+)\s+BUCKETS)?$/i.exec(rest.trim()))) {
+      const t = findTable(db, m[1]); if (!t || t.view) throw err(1146, '42S02', `Table '${SCHEMA}.${m[1]}' doesn't exist`);
+      const tcols = columns(db, t.name); const H = meta(db).hist; const values = [];
+      for (const raw of m[3].split(',').map(x => x.replace(/`/g, '').trim()).filter(Boolean)) {
+        const c = tcols.find(x => lc(x.name) === lc(raw));
+        if (!c) { values.push([`${SCHEMA}.${t.name}`, 'histogram', 'Error', `The column '${raw}' does not exist.`]); continue; }
+        const k = lc(t.name + '.' + c.name);
+        if (/^UPDATE/i.test(m[2])) {
+          if (indexes(db, t.name).some(i => i.unique && i.cols.length === 1 && lc(i.cols[0].name) === lc(c.name))) { values.push([`${SCHEMA}.${t.name}`, 'histogram', 'Error', `The column '${c.name}' is covered by a single-part unique index.`]); continue; }
+          H.add(k); values.push([`${SCHEMA}.${t.name}`, 'histogram', 'status', `Histogram statistics created for column '${c.name}'.`]);
+        } else { const had = H.delete(k); values.push([`${SCHEMA}.${t.name}`, 'histogram', had ? 'status' : 'Error', had ? `Histogram statistics removed for column '${c.name}'.` : `No histogram statistics found for column '${c.name}'.`]); }
+      }
+      return { result: { columns: cols, values } };
+    }
+    if (/\bHISTOGRAM\b/i.test(rest)) throw err(1064, '42000', 'Sintaksa: ANALYZE TABLE tablica UPDATE HISTOGRAM ON stupac [WITH n BUCKETS]; (ili DROP HISTOGRAM ON stupac)');
+    const values = splitTop(rest).map(x => x.replace(/`/g, '').trim()).filter(Boolean).map(n => { const t = findTable(db, n); return t && !t.view ? [`${SCHEMA}.${t.name}`, 'analyze', 'status', 'OK'] : [`${SCHEMA}.${n}`, 'analyze', 'Error', `Table '${SCHEMA}.${n}' doesn't exist`]; });
+    refresh(db);
+    return { result: { columns: cols, values } };
+  }
+  function hasHist(db, t, c) { return meta(db).hist.has(lc(t + '.' + c)); }
+
+  function execOne(db, stmt) {
+    let s = stmt.trim(), m;
+    if (/^(INSERT|UPDATE|DELETE|REPLACE|CREATE|DROP|ALTER|TRUNCATE)\b[\s\S]*\binformation_schema\s*\./i.test(s)) throw err(1044, '42000', "Access denied for user 'root'@'localhost' to database 'information_schema'");
+    if ((m = /^USE\s+`?(\w+)`?$/i.exec(s))) { if (lc(m[1]) === SCHEMA) return { msg: 'Database changed' }; throw err(1049, '42000', `Unknown database '${m[1]}'`); }
+    if ((m = /^EXPLAIN\s+(?:FORMAT\s*=\s*TRADITIONAL\s+)?([\s\S]+)$/i.exec(s)) && !/^EXPLAIN\s+(ANALYZE|FORMAT\s*=\s*(TREE|JSON))/i.test(s)) {
+      if (/^\s*(\w+)\s*$/.test(m[1])) return execOne(db, 'DESCRIBE ' + m[1]);
+      const r = explain(db, m[1]); meta(db).last = { sql: m[1], plan: r.plan, noMatch: r.noMatch };
+      return { result: r, explain: true };
+    }
+    if ((m = /^EXPLAIN\s+FORMAT\s*=\s*TREE\s+([\s\S]+)$/i.exec(s))) {
+      const r = explain(db, m[1]); meta(db).last = { sql: m[1], plan: r.plan, noMatch: r.noMatch, tree: r.tree };
+      return { result: { columns: ['EXPLAIN'], values: [[r.noMatch ? '-> Zero rows (no matching row in const table)  (rows=0)' : r.tree]] }, explain: true, tree: true };
+    }
+    if ((m = /^ANALYZE\s+(?:NO_WRITE_TO_BINLOG\s+|LOCAL\s+)?TABLES?\s+([\s\S]+)$/i.exec(s))) return analyze(db, m[1]);
+    if (/^EXPLAIN\s+(ANALYZE|FORMAT)/i.test(s)) throw err(1235, '42000', 'Vježbaonica podržava EXPLAIN SELECT … (tablični ispis) i EXPLAIN FORMAT=TREE SELECT …; FORMAT=JSON i EXPLAIN ANALYZE pokreni u pravom MySQL-u.');
+    if ((m = /^SHOW\s+(?:INDEX|INDEXES|KEYS)\s+(?:FROM|IN)\s+`?(\w+)`?(?:\s+(?:FROM|IN)\s+`?\w+`?)?$/i.exec(s))) {
+      const t = findTable(db, m[1]); if (!t || t.view) throw err(1146, '42S02', `Table '${SCHEMA}.${m[1]}' doesn't exist`);
+      refresh(db);
+      const rows = q(db, "SELECT TABLE_NAME, NON_UNIQUE, INDEX_NAME, SEQ_IN_INDEX, COLUMN_NAME, 'A', CARDINALITY, SUB_PART, NULL, NULLABLE, INDEX_TYPE, '', '', 'YES', NULL FROM information_schema.STATISTICS WHERE lower(TABLE_NAME) = lower(?) ORDER BY rowid", [t.name]);
+      return { result: { columns: ['Table', 'Non_unique', 'Key_name', 'Seq_in_index', 'Column_name', 'Collation', 'Cardinality', 'Sub_part', 'Packed', 'Null', 'Index_type', 'Comment', 'Index_comment', 'Visible', 'Expression'], values: rows } };
+    }
+    if (/^SHOW\s+(DATABASES|SCHEMAS)$/i.test(s)) return { result: { columns: ['Database'], values: [['information_schema'], [SCHEMA]] } };
+    if ((m = /^SHOW\s+(FULL\s+)?TABLES$/i.test(s))) return { result: { columns: ['Tables_in_' + SCHEMA], values: tables(db).map(r => [r[0]]) } };
+    if ((m = /^(?:DESCRIBE|DESC|SHOW\s+(?:FULL\s+)?(?:COLUMNS|FIELDS)\s+(?:FROM|IN))\s+`?(\w+)`?$/i.exec(s))) {
+      const t = findTable(db, m[1]); if (!t) throw err(1146, '42S02', `Table '${SCHEMA}.${m[1]}' doesn't exist`);
+      refresh(db);
+      return { result: { columns: ['Field', 'Type', 'Null', 'Key', 'Default', 'Extra'], values: q(db, "SELECT COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_KEY, NULL, '' FROM information_schema.COLUMNS WHERE lower(TABLE_NAME) = lower(?) ORDER BY ORDINAL_POSITION", [t.name]) } };
+    }
+    if ((m = /^SHOW\s+CREATE\s+TABLE\s+`?(\w+)`?$/i.exec(s))) { const t = findTable(db, m[1]); if (!t || t.view) throw err(1146, '42S02', `Table '${SCHEMA}.${m[1]}' doesn't exist`); return { result: { columns: ['Table', 'Create Table'], values: [[t.name, showCreate(db, t)]] } }; }
+    if ((m = /^CREATE\s+(UNIQUE\s+)?INDEX\s+`?(\w+)`?\s+(?:USING\s+BTREE\s+)?ON\s+`?(\w+)`?\s*\(([\s\S]+)\)\s*(?:USING\s+BTREE)?$/i.exec(s))) { createIndex(db, m[2], m[3], m[4], !!m[1]); refresh(db); return { msg: 'Query OK, 0 rows affected\nRecords: 0  Duplicates: 0  Warnings: 0' }; }
+    if (/^CREATE\s+(UNIQUE\s+)?INDEX\b[\s\S]*USING\s+HASH/i.test(s)) throw err(1235, '42000', 'InnoDB ne podržava hash indekse: USING HASH se zanemaruje i stvara se BTREE. Izostavi USING HASH.');
+    if ((m = /^DROP\s+INDEX\s+`?(\w+)`?\s+ON\s+`?(\w+)`?$/i.exec(s))) { dropIndex(db, m[1], m[2]); refresh(db); return { msg: 'Query OK, 0 rows affected' }; }
+    if (/^DROP\s+INDEX\s+`?\w+`?$/i.test(s)) throw err(1064, '42000', "You have an error in your SQL syntax; MySQL traži ime tablice: DROP INDEX ime ON tablica");
+    if ((m = /^ALTER\s+TABLE\s+`?(\w+)`?\s+([\s\S]+)$/i.exec(s))) {
+      const t = m[1]; let any = false;
+      for (const part of splitTop(m[2])) {
+        let x;
+        if ((x = /^\s*ADD\s+(UNIQUE\s+)?(?:INDEX|KEY)\s+`?(\w+)`?\s*\(([\s\S]+)\)\s*$/i.exec(part))) { createIndex(db, x[2], t, x[3], !!x[1]); any = true; }
+        else if ((x = /^\s*ADD\s+UNIQUE\s*\(([\s\S]+)\)\s*$/i.exec(part))) { createIndex(db, x[1].split(',')[0].replace(/[`\s(].*$/, '').trim(), t, x[1], true); any = true; }
+        else if ((x = /^\s*DROP\s+(?:INDEX|KEY)\s+`?(\w+)`?\s*$/i.exec(part))) { dropIndex(db, x[1], t); any = true; }
+        else if (!any) { try { db.exec(s.replace(/`/g, '"')); refresh(db); return { msg: 'Query OK, 0 rows affected' }; } catch (e) { throw translateError(e); } }
+        else throw err(1064, '42000', `Vježbaonica u ALTER TABLE podržava ADD INDEX, ADD UNIQUE i DROP INDEX: '${part.trim()}'`);
+      }
+      refresh(db); return { msg: 'Query OK, 0 rows affected\nRecords: 0  Duplicates: 0  Warnings: 0' };
+    }
+    if (/^CREATE\s+TABLE\b/i.test(s) && !/\bAS\s+SELECT\b/i.test(s)) { try { const r = createTable(db, s); if (r) { refresh(db); return r; } } catch (e) { throw e.mysql ? e : translateError(e); } }
+    s = s.replace(/`/g, '"');
+    try {
+      const r = db.exec(s);
+      if (!/^(SELECT|WITH|VALUES|PRAGMA|\()/i.test(s)) refresh(db);
+      if (r.length) return { result: r[r.length - 1] };
+      if (/^(INSERT|UPDATE|DELETE|REPLACE)\b/i.test(s)) return { msg: `Query OK, ${db.getRowsModified()} row(s) affected` };
+      return { msg: 'Query OK, 0 rows affected' };
+    } catch (e) { throw translateError(e); }
+  }
+
+  function run(db, src) {
+    const out = [];
+    for (const st of split(src)) {
+      try { out.push(Object.assign({ stmt: st }, execOne(db, st))); }
+      catch (e) { out.push({ stmt: st, error: e.mysql || ('ERROR: ' + e.message), errno: e.errno }); break; }
+    }
+    return out;
+  }
+
+  function fmtVal(v, dec) {
+    if (v === null || v === undefined) return 'NULL';
+    if (dec != null && typeof v === 'number') return v.toFixed(dec);
+    if (typeof v === 'number' && !Number.isInteger(v)) return String(Math.round(v * 1e6) / 1e6);
+    return String(v);
+  }
+  function table(res) {
+    const dec = res.dec || {};
+    const cols = res.columns, rows = res.values.map(r => r.map((v, i) => fmtVal(v, dec[i])));
+    const w = cols.map((c, i) => Math.max(String(c).length, ...rows.map(r => r[i].length)));
+    const line = '+' + w.map(n => '-'.repeat(n + 2)).join('+') + '+';
+    const isNum = i => res.values.some(r => typeof r[i] === 'number') && res.values.every(r => r[i] === null || typeof r[i] === 'number');
+    const fmt = (r, head) => '| ' + r.map((v, i) => (!head && isNum(i)) ? v.padStart(w[i]) : v.padEnd(w[i])).join(' | ') + ' |';
+    return [line, fmt(cols, true), line, ...rows.map(r => fmt(r)), line].join('\n') + `\n${rows.length} row${rows.length === 1 ? '' : 's'} in set`;
+  }
+
+  return { attach, refresh, run, table, split, explain, indexes, columns, meta, SCHEMA, autoFkIndexes, keyLen, typeInfo, hasHist };
+})();
+</script>
+<script>
+// CHK – provjera odgovora u poljima (bez DOM-a).
+const CHK = (() => {
+  // Broj u hrvatskom ili engleskom zapisu: 57.077 / 57077 / 41,67 / 5e8 / 5·10^8 / 5*10^8.
+  function parseNum(s) {
+    if (s == null) return NaN;
+    let t = String(s).trim().replace(/\s+/g, '').replace(/[−–]/g, '-');
+    if (!t) return NaN;
+    let m = /^(-?[\d.,]+)[x*·×]10\^?(-?\d+)$/i.exec(t);
+    if (m) return parseNum(m[1]) * Math.pow(10, +m[2]);
+    if (/^-?\d+(\.\d+)?e-?\d+$/i.test(t)) return +t;
+    t = t.replace(/[a-zčćšđž%€]+$/i, '');
+    if (t.includes('.') && t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+    else if (t.includes(',')) t = t.replace(',', '.');
+    else if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+    return /^-?\d+(\.\d+)?$/.test(t) ? +t : NaN;
+  }
+  const bits = s => String(s || '').replace(/[\s_]/g, '');
+  const nums = s => (String(s || '').match(/-?\d+/g) || []).map(Number);
+
+  function checkField(f, v) {
+    switch (f.type) {
+      case 'num': {
+        const x = parseNum(v);
+        if (Number.isNaN(x)) return { ok: false, empty: !String(v || '').trim() };
+        const tol = f.rel != null ? Math.abs(f.answer) * f.rel : (f.tol || 0);
+        return { ok: Math.abs(x - f.answer) <= tol + 1e-9 };
+      }
+      case 'bits': { const b = bits(v); if (!b) return { ok: false, empty: true }; return { ok: b === f.answer, badFormat: !/^[01]+$/.test(b) || b.length !== f.answer.length }; }
+      case 'text': { const t = String(v || '').trim().replace(/^`|`$/g, ''); if (!t) return { ok: false, empty: true }; return { ok: t.toLowerCase() === String(f.answer).toLowerCase() || (f.answer === 'NULL' && /^(null|-|—)$/i.test(t)) }; }
+      case 'choice': return { ok: v !== '' && v != null && +v === f.answer, empty: v === '' || v == null };
+      case 'list': { const n = nums(v); return { ok: n.length === f.answer.length && n.every((x, i) => x === f.answer[i]), empty: !n.length }; }
+      case 'set': { const n = [...new Set(nums(v))].sort((a, b) => a - b); const a = [...f.answer].sort((a, b) => a - b); return { ok: n.length === a.length && n.every((x, i) => x === a[i]), empty: !n.length }; }
+    }
+    return { ok: false };
+  }
+
+  // Provjera cijelog zadatka. ans: za 'fields' niz vrijednosti, za 'order' niz indeksa, za 'multi' niz označenih indeksa.
+  function check(task, ans) {
+    if (task.type === 'fields') {
+      const res = task.fields.map((f, i) => checkField(f, ans ? ans[i] : ''));
+      const good = res.filter(r => r.ok).length;
+      if (good === res.length) return { ok: true, res, msg: 'Točno! Svi odgovori su ispravni.' };
+      if (res.every(r => r.empty)) return { ok: false, res, msg: 'Upiši odgovore u polja pa ih provjeri.' };
+      const fmt = res.some(r => r.badFormat) ? ' Bitove upiši kao niz nula i jedinica iste duljine kao u zadatku.' : '';
+      return { ok: false, res, msg: `Točno je ${good} od ${res.length} odgovora. Netočna polja su označena.${fmt}` };
+    }
+    if (task.type === 'order') {
+      const wrong = ans.map((x, i) => x !== i);
+      const n = wrong.filter(Boolean).length;
+      return n ? { ok: false, wrong, msg: `Redoslijed nije točan: ${n} od ${ans.length} stavki nije na svom mjestu.` } : { ok: true, wrong, msg: 'Točno! Redoslijed odgovara hijerarhiji medija.' };
+    }
+    if (task.type === 'multi') {
+      const set = new Set(ans), exp = new Set(task.answer);
+      const miss = task.answer.filter(x => !set.has(x)).length, extra = ans.filter(x => !exp.has(x)).length;
+      if (!miss && !extra) return { ok: true, msg: 'Točno!' };
+      return { ok: false, msg: `Nije točno: ${miss ? `nedostaje ${miss} ${miss === 1 ? 'točan odgovor' : 'točna odgovora'}` : ''}${miss && extra ? ', a ' : ''}${extra ? `${extra} ${extra === 1 ? 'označeni odgovor nije točan' : 'označena odgovora nisu točna'}` : ''}.` };
+    }
+    return { ok: false, msg: '' };
+  }
+
+  // Buffer: refs je niz {b, w}; vraća korake i ukupne brojeve.
+  function parseRefs(s) {
+    return (String(s).match(/\d+\s*[wWrR]?/g) || []).map(t => ({ b: parseInt(t, 10), w: /w/i.test(t) }));
+  }
+  function buffer(refs, frames, policy) {
+    const buf = []; // {b, dirty}, poredano od najdavnije do najnovije korištenog
+    const steps = []; let hits = 0, reads = 0, writes = 0; const written = [];
+    for (const r of refs) {
+      const i = buf.findIndex(x => x.b === r.b);
+      let hit = i >= 0, evicted = null, wb = false;
+      if (hit) { hits++; const [x] = buf.splice(i, 1); if (r.w) x.dirty = true; buf.push(x); }
+      else {
+        reads++;
+        if (buf.length >= frames) {
+          const v = policy === 'MRU' ? buf.pop() : buf.shift();
+          evicted = v.b; if (v.dirty) { wb = true; writes++; written.push(v.b); }
+        }
+        buf.push({ b: r.b, dirty: r.w });
+      }
+      steps.push({ ref: r, hit, evicted, wb, buf: buf.map(x => ({ ...x })) });
+    }
+    return { steps, hits, reads, writes, written, final: buf.map(x => x.b) };
+  }
+
+  // RAID 5 s D diskova: skup k ima paritet na disku k mod D; vraća {disk, stripe} za podatkovni blok b.
+  function raid5Pos(b, D) {
+    const k = Math.floor(b / (D - 1)), j = b % (D - 1), p = k % D;
+    return { stripe: k, disk: j < p ? j : j + 1, parityDisk: p };
+  }
+  const xor = (...xs) => xs.reduce((a, b) => a ^ b, 0);
+  const b8 = n => (n >>> 0).toString(2).padStart(8, '0');
+
+  // Zapis varijabilne veličine kao na slajdu 40: vals = [ID, ime, fakultet, primanja].
+  function varRecord(vals) {
+    const varIdx = [0, 1, 2]; let pos = 12 + 8 + 1; const pairs = [];
+    for (const i of varIdx) { const v = vals[i]; const len = v == null ? 0 : new TextEncoder().encode(v).length; pairs.push([pos, len]); pos += len; }
+    const bitmap = vals.map(v => v == null ? '1' : '0').join('');
+    return { pairs, bitmap, length: pos };
+  }
+
+  return { parseNum, checkField, check, parseRefs, buffer, raid5Pos, xor, b8, varRecord };
+})();
+</script>
+<script>
+// SQLCHK (vježbaonica 09: dodani forbid i expectMsg) – provjera SQL zadataka: korisnikove naredbe i referentno rješenje izvode se na svježim kopijama baze,
+// a zatim se uspoređuju rezultati probnih naredbi (SHOW INDEX, EXPLAIN …), zadnji rezultat ili plan upita.
+const SQLCHK = (() => {
+  const norm = v => v === null || v === undefined ? null : (typeof v === 'number' ? Math.round(v * 100) / 100 : (/^-?\d+(\.\d+)?$/.test(String(v).trim()) ? Math.round(+v * 100) / 100 : String(v).trim()));
+  const key = r => JSON.stringify(r.map(norm));
+  function fresh(SQL, init, setup) {
+    const d = new SQL.Database(); d.exec('PRAGMA foreign_keys = ON;'); d.exec(init); SQL8.attach(d);
+    if (setup) SQL8.run(d, setup);
+    return d;
+  }
+  const lastResult = outs => { const r = [...outs].reverse().find(o => o.result); return r ? r.result : null; };
+  function same(a, b, ordered) {
+    if (!a || !b) return 'nema rezultata';
+    if (a.columns.length !== b.columns.length) return `rezultat ima ${a.columns.length} stupaca, a očekuje se ${b.columns.length}`;
+    if (a.values.length !== b.values.length) return `rezultat ima ${a.values.length} redaka, a očekuje se ${b.values.length}`;
+    let x = a.values.map(key), y = b.values.map(key);
+    if (!ordered) { x = [...x].sort(); y = [...y].sort(); }
+    for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return `vrijednosti se ne slažu (prvi različit redak: ${i + 1})`;
+    return null;
+  }
+  function check(SQL, init, task, userSql) {
+    const dU = fresh(SQL, init, task.setup), dE = fresh(SQL, init, task.setup);
+    try {
+      const outU = SQL8.run(dU, userSql);
+      const bad = outU.find(o => o.error);
+      if (bad) return { ok: false, msg: 'Naredba javlja grešku:\n' + bad.error };
+      if (!outU.length) return { ok: false, msg: 'Upiši naredbe u editor pa ih provjeri.' };
+      if (task.forbid && new RegExp(task.forbid, 'i').test(userSql.replace(/--[^\n]*/g, ''))) return { ok: false, msg: task.forbidMsg || 'Upit koristi nedopušteni oblik.' };
+      const outE = SQL8.run(dE, task.sol);
+      if (task.expectSql || task.explainKey) {
+        const got = lastResult(outU);
+        if (!got) return { ok: false, msg: 'Nema rezultata: zadatak traži upit SELECT.' };
+        const dX = fresh(SQL, init, task.setup); let exp; try { exp = lastResult(SQL8.run(dX, task.expectSql || task.sol)); } finally { dX.close(); }
+        const d = same(got, exp, task.ordered);
+        if (d) return { ok: false, msg: task.expectMsg || `Upit ne vraća iste retke kao izvorni upit: ${d}.`, exp };
+      }
+      if (task.explainKey) {
+        const lastSel = [...SQL8.split(userSql)].reverse().find(s => /^\s*SELECT\b/i.test(s));
+        if (!lastSel) return { ok: false, msg: 'Nije pronađen upit SELECT.' };
+        let plan; try { plan = SQL8.explain(dU, lastSel); } catch (e) { return { ok: false, msg: 'Plan upita nije moguće prikazati: ' + (e.mysql || e.message) }; }
+        const k = plan.values[0][6];
+        if (String(k).toLowerCase() !== task.explainKey.toLowerCase()) return { ok: false, msg: `Upit vraća točne retke, ali plan ne koristi indeks ${task.explainKey} (key = ${k === null ? 'NULL' : k}). Izvrši EXPLAIN za svoj upit.` };
+      }
+      for (const t of task.tests || []) {
+        const a = lastResult(SQL8.run(dU, t.sql)), b = lastResult(SQL8.run(dE, t.sql));
+        const d = same(a, b, true);
+        if (d) return { ok: false, msg: `Provjera „${t.sql}” nije prošla: ${t.why}.`, exp: b, got: a };
+      }
+      return { ok: true, msg: 'Točno! Sve provjere su prošle.' };
+    } finally { dU.close(); dE.close(); }
+  }
+  return { check, fresh };
+})();
+</script>
+<script>
+// Baza za vježbaonicu 09 (Evaluacija SQL upita): shema sa slajda 39 (zadaca, predana_zadaca, datoteka)
+// proširena tablicama student i log_pristupa (uvezeni dnevnik e-učenja bez ijednog indeksa, slajd 29).
+// Podaci se generiraju deterministički.
+const INIT_SQL = (() => {
+  let seed = 20261202;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const q = s => "'" + String(s).replace(/'/g, "''") + "'";
+  const pad = n => String(n).padStart(2, '0');
+  const IME = ['Ana', 'Ivan', 'Marko', 'Petra', 'Luka', 'Maja', 'Josip', 'Ivana', 'Tomislav', 'Lucija', 'Nikola', 'Katarina', 'Filip', 'Sara', 'Dario', 'Mia', 'Matej', 'Lana', 'Karlo', 'Ema'];
+  const PREZ = ['Horvat', 'Kovačević', 'Babić', 'Marić', 'Jurić', 'Novak', 'Kovačić', 'Knežević', 'Vuković', 'Marković', 'Petrović', 'Matić', 'Tomić', 'Pavlović', 'Kovač', 'Božić', 'Blažević', 'Grgić', 'Pavić', 'Radić', 'Perić', 'Filipović', 'Šarić', 'Lovrić', 'Vidović', 'Perković', 'Popović', 'Bošnjak', 'Jukić', 'Barišić'];
+  const ASCII = s => s.toLowerCase().replace(/č|ć/g, 'c').replace(/š/g, 's').replace(/ž/g, 'z').replace(/đ/g, 'd');
+  const SMJER = ['Informatika', 'Informatika', 'Informatika', 'Ekonomija', 'Matematika'];
+  const KOL = [['BP2', 8], ['PROG', 8], ['MREZE', 6], ['WEB', 6], ['OOP', 6], ['STAT', 6]];
+  const zad = []; let zid = 0;
+  for (const [k, n] of KOL) for (let i = 1; i <= n; i++) { zid++; const d = new Date(Date.UTC(2026, 9, 1 + i * 7 + (zid % 3))); zad.push(`(${zid}, ${q(k + '-Z' + pad(i))}, ${q(k)}, '${d.toISOString().slice(0, 10)}')`); }
+  const stud = []; const users = [];
+  for (let i = 1; i <= 300; i++) {
+    const ime = pick(IME), prez = pick(PREZ); let u = ASCII(ime[0] + prez); let k = 2; while (users.includes(u)) u = ASCII(ime[0] + prez) + k++;
+    users.push(u); stud.push(`(${q('0303' + String(100000 + i * 37).slice(-6))}, ${q(ime)}, ${q(prez)}, ${q(u)}, ${q(pick(SMJER))})`);
+  }
+  const jm = i => '0303' + String(100000 + i * 37).slice(-6);
+  const pz = [], dat = []; let pid = 0, did = 0;
+  for (let s = 1; s <= 300; s++) for (let z = 1; z <= zid; z++) {
+    if (rnd() > 0.2) continue;
+    pid++; pz.push(`(${pid}, ${z}, ${q(jm(s))}, ${Math.round(rnd() * 100)})`);
+    const nf = 1 + Math.floor(rnd() * 3);
+    for (let f = 0; f < nf; f++) {
+      did++; const d = new Date(Date.UTC(2026, 9, 1 + Math.floor(rnd() * 70), Math.floor(rnd() * 24), Math.floor(rnd() * 60)));
+      const vel = rnd() < 0.08 ? 900000 + Math.floor(rnd() * 4000000) : 2000 + Math.floor(rnd() * 400000);
+      dat.push(`(${did}, ${pid}, '${d.toISOString().slice(0, 19).replace('T', ' ')}', ${vel})`);
+    }
+  }
+  const AK = ['prijava', 'pregled', 'pregled', 'pregled', 'predaja', 'odjava'];
+  const log = []; for (let i = 1; i <= 5000; i++) { const d = new Date(Date.UTC(2026, 9, 1 + Math.floor(rnd() * 70), Math.floor(rnd() * 24), Math.floor(rnd() * 60), Math.floor(rnd() * 60))); log.push(`(${q(rnd() < 0.04 ? 'gost' + (1 + Math.floor(rnd() * 20)) : pick(users))}, '${d.toISOString().slice(0, 19).replace('T', ' ')}', ${q(pick(AK))})`); }
+  return `
+CREATE TABLE zadaca (
+  zad_id INT PRIMARY KEY,
+  kratki_naziv VARCHAR(20) NOT NULL,
+  kolegij VARCHAR(10) NOT NULL,
+  rok DATE NOT NULL
+);
+CREATE TABLE student (
+  jmbag CHAR(10) PRIMARY KEY,
+  ime VARCHAR(20) NOT NULL,
+  prezime VARCHAR(30) NOT NULL,
+  korisnicko_ime VARCHAR(30) NOT NULL,
+  smjer VARCHAR(20) NOT NULL
+);
+CREATE TABLE predana_zadaca (
+  pre_zad_id INT PRIMARY KEY,
+  zad_id INT NOT NULL REFERENCES zadaca (zad_id),
+  jmbag CHAR(10) NOT NULL REFERENCES student (jmbag),
+  bodovi INT
+);
+CREATE TABLE datoteka (
+  datoteka_id INT PRIMARY KEY,
+  pre_zad_id INT NOT NULL REFERENCES predana_zadaca (pre_zad_id),
+  datum_predaje DATETIME NOT NULL,
+  ukupna_velicina INT NOT NULL
+);
+CREATE TABLE log_pristupa (
+  korisnik VARCHAR(30) NOT NULL,
+  vrijeme DATETIME NOT NULL,
+  akcija VARCHAR(20) NOT NULL
+);
+INSERT INTO zadaca VALUES ${zad.join(',\n')};
+INSERT INTO student VALUES ${stud.join(',\n')};
+INSERT INTO predana_zadaca VALUES ${pz.join(',\n')};
+INSERT INTO datoteka VALUES ${dat.join(',\n')};
+INSERT INTO log_pristupa VALUES ${log.join(',\n')};
+`;
+})();
+</script>
+<script>
+// Zadaci za vježbaonicu 09 (Evaluacija SQL upita). Slajdovi prema ispravljenoj prezentaciji.
+// Formule troška prema DSC, 6. izdanje, poglavlje 12 (broj prijenosa blokova, bez vremena traženja).
+const SECTIONS = [
+  { id: 'A', title: 'Procesiranje upita', slides: '12–16', lab: 'plan' },
+  { id: 'B', title: 'Selekcija i projekcija', slides: '19–22', lab: 'trosak' },
+  { id: 'C', title: 'Sortiranje', slides: '23', lab: 'sort' },
+  { id: 'D', title: 'Algoritmi spajanja', slides: '25–35', lab: 'trosak' },
+  { id: 'E', title: 'Plan spoja u MySQL-u', slides: '29, 36–41', lab: 'plan' },
+  { id: 'F', title: 'Statistike tablica', slides: '43–44', lab: 'plan' },
+];
+
+const KORACI = ['parsiranje SQL-a u internu reprezentaciju', 'optimizacija: izbor plana izvršavanja', 'evaluacija (izvođenje) plana'];
+const OPT = ['cost-based optimizator', 'heuristični optimizator'];
+const ALG = ['ugniježđena petlja (nested loop)', 'blok ugniježđena petlja', 'ugniježđena petlja s indeksom', 'sort-merge join', 'hash join'];
+const EXTRA9 = ['NULL', 'Using where', 'Using index', 'Using temporary', 'Using filesort', 'Using where; Using join buffer (hash join)'];
+const TIP = ['ALL', 'index', 'range', 'ref', 'eq_ref', 'const'];
+const TREE = ['Nested loop inner join', 'Inner hash join', 'Sort-merge join', 'Table scan'];
+
+const TASKS = [
+  // A — procesiranje upita
+  { id: 'A1', s: 'A', slide: 12, star: true, type: 'fields', title: 'Tri koraka',
+    text: 'Baza podataka obrađuje SQL upit kroz tri osnovna koraka. Poredaj ih.',
+    fields: [
+      { label: '1. korak', type: 'choice', options: KORACI, answer: 0 },
+      { label: '2. korak', type: 'choice', options: KORACI, answer: 1 },
+      { label: '3. korak', type: 'choice', options: KORACI, answer: 2 },
+    ],
+    explain: 'Parser provjerava sintaksu i pretvara upit u internu reprezentaciju (stablo relacijske algebre). Optimizator iz nje generira ekvivalentne planove i bira najjeftiniji, a izvršni sustav (evaluation engine) izvodi odabrani plan i vraća rezultat (slajd 12, DSC 12.1). EXPLAIN prikazuje plan nakon drugog koraka.',
+    hints: ['Optimizirati se može tek ono što je pročitano i razumljeno.'] },
+
+  { id: 'A2', s: 'A', slide: 14, star: true, type: 'multi', title: 'Ekvivalentni izrazi',
+    text: 'Upit SELECT stanje FROM racun WHERE stanje < 2500 u relacijskoj algebri je Π[stanje](σ[stanje < 2500](racun)). Koji izrazi daju isti rezultat (kao multiskup)? Uglate zagrade označavaju indeks operatora.',
+    options: ['σ[stanje < 2500](Π[stanje](racun))', 'Π[stanje](σ[stanje < 2500](Π[broj, stanje](racun)))', 'Π[stanje](σ[stanje > 2500](racun))', 'σ[stanje < 2500](Π[broj](racun))', 'Π[stanje](racun)'],
+    answer: [0, 1],
+    explain: 'Selekcija i projekcija mogu zamijeniti mjesta kad projekcija zadržava sve stupce koje uvjet koristi (DSC 13.2). Zato su prva dva izraza ekvivalentna. U četvrtom stupac stanje više ne postoji kad se uvjet provjerava, a treći i peti vraćaju druge retke. Optimizator koristi takva pravila da generira ekvivalentne planove (slajd 14).',
+    hints: ['Za svaki izraz provjeri: postoji li stupac stanje u trenutku kad se provjerava uvjet?'] },
+
+  { id: 'A3', s: 'A', slide: 14, type: 'fields', title: 'Cost-based ili heuristični?',
+    text: 'Za svaki opis odaberi vrstu optimizatora (slajd 14).',
+    fields: [
+      { label: 'svakom ekvivalentnom planu procijeni trošak i odabere najjeftiniji', type: 'choice', options: OPT, answer: 0 },
+      { label: 'primjenjuje pravilo „selekciju izvodi što ranije”', type: 'choice', options: OPT, answer: 1 },
+      { label: 'treba statistiku tablica (broj redova, histograme)', type: 'choice', options: OPT, answer: 0 },
+      { label: 'brzo odlučuje, ali ne mora naći najbolji plan', type: 'choice', options: OPT, answer: 1 },
+    ],
+    explain: 'Cost-based optimizator uspoređuje procijenjeni trošak planova, a za procjenu treba statistiku (slajdovi 43–44). Heuristični slijedi pravila koja obično pomažu. MySQL i PostgreSQL kombiniraju oba pristupa: heuristikama smanjuju broj planova, a među preostalima biraju po trošku.',
+    hints: ['Koji od njih mora znati koliko redova ima tablica?'] },
+
+  { id: 'A4', s: 'A', slide: 12, type: 'sql', title: 'LIMIT i OFFSET',
+    text: 'Predane zadaće prikazuju se po 10 na stranici, sortirane po pre_zad_id. Napiši upit koji vraća treću stranicu (pre_zad_id, zad_id, jmbag, bodovi).',
+    sol: 'SELECT pre_zad_id, zad_id, jmbag, bodovi\nFROM predana_zadaca\nORDER BY pre_zad_id\nLIMIT 10 OFFSET 20;',
+    expectSql: 'SELECT pre_zad_id, zad_id, jmbag, bodovi FROM predana_zadaca ORDER BY pre_zad_id LIMIT 10 OFFSET 20;', ordered: true,
+    explain: 'OFFSET preskače prve dvije stranice (20 redova), a LIMIT vraća sljedećih 10. MySQL prihvaća i oblik LIMIT 20, 10 (prvo pomak, zatim broj redova). Bez ORDER BY redoslijed nije određen, pa ni „treća stranica” nema smisla. Planer i za LIMIT treba pročitati i sortirati redove koji se preskaču.',
+    hints: ['Koliko redova treba preskočiti da se dođe do treće stranice?', 'ORDER BY … LIMIT broj OFFSET pomak'] },
+
+  // B — selekcija i projekcija
+  { id: 'B1', s: 'B', slide: 19, star: true, type: 'fields', title: 'Trošak selekcije',
+    text: 'Tablica racun zauzima b = 10.000 blokova i sortirana je po ključu broj. Koliko blokova treba pročitati (DSC 12.3)?',
+    fields: [
+      { label: 'linearno pretraživanje, uvjet stanje < 2500', type: 'num', answer: 10000, tol: 0, unit: 'blokova' },
+      { label: 'linearno pretraživanje, broj = 591 (prosjek; ključ je jedinstven)', type: 'num', answer: 5000, tol: 0, unit: 'blokova' },
+      { label: 'binarno pretraživanje sortirane datoteke, broj = 591: ⌈log₂ b⌉', type: 'num', answer: 14, tol: 0, unit: 'blokova' },
+      { label: 'primarni B+ indeks visine h = 3, broj = 591: h + 1', type: 'num', answer: 4, tol: 0, unit: 'blokova' },
+    ],
+    explain: 'Bez indeksa i bez sortiranosti po stupcu uvjeta treba pročitati sve blokove: 10.000. Za jednakost na ključu pretraga staje kod prvog pogotka, u prosjeku na pola datoteke: 5000. Binarna pretraga treba ⌈log₂ 10.000⌉ = 14 blokova, a B+ stablo h + 1 = 4 (put kroz stablo i blok sa zapisom). Održavanje sortirane datoteke je skupo (slajd 19), pa se u praksi koristi indeks.',
+    hints: ['2¹³ = 8192, 2¹⁴ = 16.384.', 'Kod jednakosti na jedinstvenom ključu pretraga može stati kad nađe zapis.'] },
+
+  { id: 'B2', s: 'B', slide: 22, star: true, type: 'fields', title: 'Selekcija prije projekcije',
+    text: 'Tablica racun ima 10.000 redova, a uvjet stanje < 2500 zadovoljava 30 % redova. Koliko n-torki ulazi u operaciju projekcije u planu Π[stanje](σ[stanje < 2500](racun)), a koliko u σ[stanje < 2500](Π[stanje](racun))?',
+    fields: [
+      { label: 'Π iznad σ (selekcija prva)', type: 'num', answer: 3000, tol: 0, unit: 'n-torki' },
+      { label: 'σ iznad Π (projekcija prva)', type: 'num', answer: 10000, tol: 0, unit: 'n-torki' },
+      { label: 'koji plan je u pravilu brži?', type: 'choice', options: ['selekcija prva', 'projekcija prva', 'jednako su brzi'], answer: 0 },
+    ],
+    explain: 'Kad je selekcija prva, projekcija obrađuje samo 3000 redova koji su prošli uvjet; obrnuto obrađuje svih 10.000. Zato heuristika kaže „selekciju izvodi što ranije” (slajd 22). I projekcija je korisna rano, jer smanjuje širinu međurezultata, ali ne smije ukloniti stupce koje uvjet još treba.',
+    hints: ['30 % od 10.000.'] },
+
+  { id: 'B3', s: 'B', slide: 21, type: 'fields', title: 'Gdje se može koristiti indeks?',
+    text: 'Na stupcu t1.a postoji indeks. Plan P1 je σ[t1.a = 5](t1 ⋈ t2), a plan P2 je σ[t1.a = 5](t1) ⋈ t2 (slajd 21).',
+    fields: [
+      { label: 'u kojem planu selekcija može koristiti indeks na t1.a?', type: 'choice', options: ['samo u P1', 'samo u P2', 'u oba', 'ni u jednom'], answer: 1 },
+      { label: 'zašto?', type: 'choice', options: ['indeks se koristi samo u čvoru koji izravno čita tablicu', 'spoj uvijek briše indekse', 'P1 nije ispravan plan'], answer: 0 },
+    ],
+    explain: 'Indeks je struktura nad tablicom t1, ne nad međurezultatom spoja. U P2 selekcija izravno čita t1 i može tražiti a = 5 u indeksu; u P1 ulaz selekcije je rezultat spoja, za koji indeks ne postoji. Spuštanje selekcije prema listovima stabla zato ima dvostruku korist: manje redova u spoju i mogućnost korištenja indeksa.',
+    hints: ['Indeks je izgrađen nad kojom strukturom?'] },
+
+  // C — sortiranje
+  { id: 'C1', s: 'C', slide: 23, star: true, type: 'fields', title: 'Sortiranje vanjskim spajanjem',
+    text: 'Vrijednosti 24 19 31 33 14 16 16 21 3 2 7 14 sortiraju se tako da u memoriju stanu M = 3 vrijednosti (DSC slika 12.4). U prvoj fazi stvaraju se sortirani dijelovi (runs) od po M vrijednosti, a zatim se u svakom prolazu spaja po M − 1 = 2 dijela. Laboratorij desno pokazuje sve korake.',
+    fields: [
+      { label: 'broj sortiranih dijelova nakon prve faze', type: 'num', answer: 4, tol: 0, unit: '' },
+      { label: 'prvi dio (vrijednosti odvojene razmakom)', type: 'list', answer: [19, 24, 31] },
+      { label: 'broj prolaza spajanja', type: 'num', answer: 2, tol: 0, unit: '' },
+    ],
+    explain: 'Prvi dijelovi su 19 24 31 | 14 16 33 | 3 16 21 | 2 7 14. Prvi prolaz spaja po dva: 14 16 19 24 31 33 i 2 3 7 14 16 21, a drugi prolaz daje cijeli sortirani niz. Broj prolaza je ⌈log_(M−1)(broj dijelova)⌉ = ⌈log₂ 4⌉ = 2.',
+    hints: ['Podijeli niz u skupine po tri i sortiraj svaku.', 'Svaki prolaz smanjuje broj dijelova M − 1 puta.'] },
+
+  { id: 'C2', s: 'C', slide: 23, star: true, type: 'fields', title: 'Trošak vanjskog sortiranja',
+    text: 'Tablica zauzima b = 10.000 blokova, a za sortiranje je dostupno M = 11 blokova memorije. Prema DSC 12.4 broj dijelova je ⌈b / M⌉, broj prolaza ⌈log_(M−1)(b / M)⌉, a broj prijenosa blokova b · (2 · prolazi + 1), bez zapisivanja konačnog rezultata.',
+    fields: [
+      { label: 'broj sortiranih dijelova', type: 'num', answer: 910, tol: 0, unit: '' },
+      { label: 'broj prolaza spajanja', type: 'num', answer: 3, tol: 0, unit: '' },
+      { label: 'prijenosa blokova', type: 'num', answer: 70000, tol: 0, unit: '' },
+      { label: 'prijenosa blokova uz M = 101', type: 'num', answer: 30000, tol: 0, unit: '' },
+    ],
+    explain: '⌈10.000 / 11⌉ = 910 dijelova; spaja se po 10, pa treba ⌈log₁₀ 910⌉ = 3 prolaza (910 → 91 → 10 → 1). Prva faza čita i piše svaki blok jednom, a svaki prolaz osim zadnjeg isto: 10.000 · (2 · 3 + 1) = 70.000. Uz M = 101 nastaje 100 dijelova koji se spoje u jednom prolazu: 10.000 · 3 = 30.000. Više memorije za sortiranje (u MySQL-u sort_buffer_size) smanjuje broj prolaza.',
+    hints: ['log₁₀ 910 ≈ 2,96.', 'Uz M = 101: ⌈10.000 / 101⌉ = 100 dijelova, a spaja se po 100.'] },
+
+  { id: 'C3', s: 'C', slide: 23, type: 'fields', sandbox: true, title: 'Using filesort',
+    text: 'Izvrši EXPLAIN SELECT * FROM datoteka ORDER BY ukupna_velicina DESC LIMIT 10; i EXPLAIN SELECT * FROM datoteka ORDER BY datoteka_id;',
+    fields: [
+      { label: 'Extra za ORDER BY ukupna_velicina', type: 'choice', options: EXTRA9, answer: 4 },
+      { label: 'key za ORDER BY datoteka_id', type: 'text', answer: 'PRIMARY' },
+      { label: 'treba li sortirati za ORDER BY datoteka_id?', type: 'choice', options: ['da, filesort', 'ne, redovi se čitaju redom iz indeksa PRIMARY'], answer: 1 },
+    ],
+    explain: 'Using filesort znači da baza sama sortira redove (u memoriji ili vanjskim sortiranjem, ovisno o količini podataka). Redovi InnoDB tablice spremljeni su po primarnom ključu, pa se za ORDER BY datoteka_id čitaju redom (type index, key PRIMARY) i sortiranje nije potrebno. Za ukupna_velicina nema indeksa.',
+    hints: ['Pogledaj stupce type, key i Extra.'] },
+
+  // D — algoritmi spajanja
+  { id: 'D1', s: 'D', slide: 26, star: true, type: 'fields', title: 'Ugniježđena petlja',
+    text: 'Primjer iz DSC 12.5: student ima n = 5000 redova u b = 100 blokova, a takes n = 10.000 redova u b = 400 blokova. U najgorem slučaju u memoriju stane jedan blok svake tablice; trošak ugniježđene petlje je n_r · b_s + b_r prijenosa blokova (r je vanjska relacija).',
+    fields: [
+      { label: 'student vanjska', type: 'num', answer: 2000100, tol: 0, unit: 'blokova' },
+      { label: 'takes vanjska', type: 'num', answer: 1000400, tol: 0, unit: 'blokova' },
+      { label: 'ako manja tablica stane u memoriju', type: 'num', answer: 500, tol: 0, unit: 'blokova' },
+    ],
+    explain: 'Student vanjska: 5000 · 400 + 100 = 2.000.100; takes vanjska: 10.000 · 100 + 400 = 1.000.400. Za svaki red vanjske relacije čita se cijela unutarnja (slajd 26: „skenira s jednom za svaki red u r”). Ako unutarnja relacija stane u memoriju, svaka se tablica čita jednom: 100 + 400 = 500.',
+    hints: ['Uvrsti u n_r · b_s + b_r; r je vanjska tablica.', 'Laboratorij računa troškove svih algoritama.'] },
+
+  { id: 'D2', s: 'D', slide: 27, star: true, type: 'fields', title: 'Blok i indeksirana petlja',
+    text: 'Iste tablice kao u D1. Blok ugniježđena petlja (DSC 12.5.2) čita unutarnju tablicu jednom za svaki blok vanjske: b_r · b_s + b_r. Indeksirana petlja (slajd 27) za svaki red vanjske tablice traži odgovarajuće redove u indeksu: b_r + n_r · c, gdje je c trošak jednog traženja.',
+    fields: [
+      { label: 'blok petlja, student vanjska', type: 'num', answer: 40100, tol: 0, unit: 'blokova' },
+      { label: 'indeksirana petlja, takes vanjska, B+ indeks na student.ID, c = 5', type: 'num', answer: 50400, tol: 0, unit: 'blokova' },
+    ],
+    explain: 'Blok petlja: 100 · 400 + 100 = 40.100, pedesetak puta manje od obične petlje jer se unutarnja tablica čita po bloku, a ne po redu vanjske. Indeksirana petlja: 400 + 10.000 · 5 = 50.400 (4 razine stabla + blok sa zapisom). Indeks se isplati kad vanjska tablica ima malo redova, npr. nakon selekcije.',
+    hints: ['b_student = 100, b_takes = 400, n_takes = 10.000.'] },
+
+  { id: 'D3', s: 'D', slide: 31, star: true, type: 'fields', title: 'Merge i hash join',
+    text: 'Iste tablice. Sort-merge join sortiranih tablica čita svaku jednom: b_r + b_s. Hash join bez rekurzivnog particioniranja (DSC 12.5.5) ima trošak 3(b_r + b_s) (zanemari djelomično popunjene blokove).',
+    fields: [
+      { label: 'merge join (tablice su već sortirane po ID)', type: 'num', answer: 500, tol: 0, unit: 'blokova' },
+      { label: 'hash join', type: 'num', answer: 1500, tol: 0, unit: 'blokova' },
+      { label: 'najjeftiniji od algoritama iz D1–D3 bez pretpostavke o memoriji', type: 'choice', options: ALG, answer: 3 },
+    ],
+    explain: 'Sortirane tablice spajaju se jednim prolazom: 100 + 400 = 500. Hash join čita obje tablice, zapisuje particije i ponovno ih čita: 3 · 500 = 1500. Ako tablice nisu sortirane, merge joinu treba dodati trošak sortiranja (zadatak C2), pa je hash join često bolji (slajdovi 31–33).',
+    hints: ['Particioniranje: čitanje + pisanje; spajanje particija: još jedno čitanje.'] },
+
+  { id: 'D4', s: 'D', slide: 32, type: 'fields', title: 'Koji algoritam?',
+    text: 'Za svaku situaciju odaberi algoritam spajanja koji joj najbolje odgovara.',
+    fields: [
+      { label: 'uvjet r.a < s.b (nije jednakost), nema indeksa, tablice ne stanu u memoriju', type: 'choice', options: ALG, answer: 1 },
+      { label: 'r.a = s.b, r ima 20 redova, na s.b postoji B+ indeks', type: 'choice', options: ALG, answer: 2 },
+      { label: 'r.a = s.b, nema indeksa, tablice su velike i nisu sortirane', type: 'choice', options: ALG, answer: 4 },
+      { label: 'r.a = s.b, obje tablice su sortirane po stupcu spoja', type: 'choice', options: ALG, answer: 3 },
+    ],
+    explain: 'Hash i merge join rade samo za jednakost (equijoin), pa za r.a < s.b ostaje petlja; blok varijanta čita unutarnju tablicu po bloku vanjske. Za malu vanjsku tablicu i indeks na unutarnjoj isplati se indeksirana petlja (20 traženja). Za velike nesortirane tablice najbolji je hash join, a za sortirane merge join.',
+    hints: ['Koji algoritmi trebaju uvjet jednakosti?'] },
+
+  { id: 'D5', s: 'D', slide: 34, type: 'fields', title: 'Outer join i druge operacije',
+    text: 'Slajdovi 34 i 35: koji pristup odgovara pojedinoj operaciji?',
+    fields: [
+      { label: 'najjednostavnije računa full outer join', type: 'choice', options: ALG, answer: 3 },
+      { label: 'right outer join r ⟖ s izvodi se kao', type: 'choice', options: ['s ⟕ r', 'r ⟕ s', 'r ⋈ s', 'full outer join'], answer: 0 },
+      { label: 'MySQL bez indeksa na stupcu grupiranja izvodi GROUP BY', type: 'choice', options: ['privremenom tablicom (Using temporary)', 'ugniježđenom petljom', 'bez dodatne strukture'], answer: 0 },
+    ],
+    explain: 'Merge join prolazi kroz obje sortirane relacije istovremeno, pa lako ispisuje i redove bez para s obje strane (full outer join). Right outer join r ⟖ s isto je što i left outer join s ⟕ r. MySQL grupira po indeksu ako postoji, inače u privremenoj tablici (Using temporary, zadatak E4).',
+    hints: ['Zamijeni mjesta relacijama i promijeni smjer.'] },
+
+  // E — plan spoja u MySQL-u
+  { id: 'E1', s: 'E', slide: 27, star: true, type: 'fields', sandbox: true, title: 'Indeksirana petlja u planu',
+    text: "Izvrši EXPLAIN i EXPLAIN FORMAT=TREE za SELECT z.kratki_naziv, p.bodovi FROM zadaca z JOIN predana_zadaca p ON p.zad_id = z.zad_id WHERE z.kolegij = 'BP2';",
+    fields: [
+      { label: 'algoritam spajanja (prvi redak FORMAT=TREE)', type: 'choice', options: TREE, answer: 0 },
+      { label: 'vanjska tablica (alias)', type: 'text', answer: 'z' },
+      { label: 'key za p', type: 'text', answer: 'zad_id' },
+      { label: 'procijenjeni rows za p (po jednoj zadaći)', type: 'num', answer: 60, tol: 0, unit: '' },
+    ],
+    explain: 'Prvo se čita zadaca (scan s filtrom kolegij = BP2), a za svaku zadaću predaje se traže u indeksu zad_id, koji je nastao uz strani ključ: Nested loop inner join s Index lookup. To je ugniježđena petlja s indeksom sa slajda 27; oko 2410 / 40 ≈ 60 predaja po zadaći.',
+    note: 'Vježbaonica u FORMAT=TREE ne prikazuje trošak (cost), nego samo procjenu broja redova.',
+    hints: ['U tabličnom planu vanjska tablica je u prvom retku.', 'EXPLAIN FORMAT=TREE SELECT …'] },
+
+  { id: 'E2', s: 'E', slide: 29, star: true, type: 'fields', sandbox: true, title: 'Spoj bez indeksa',
+    text: 'Tablica log_pristupa uvezena je iz e-učenja i nema nijedan indeks, a ni student.korisnicko_ime nije indeksiran. Izvrši EXPLAIN i EXPLAIN FORMAT=TREE za SELECT s.prezime, l.vrijeme FROM log_pristupa l JOIN student s ON s.korisnicko_ime = l.korisnik;',
+    fields: [
+      { label: 'type za l', type: 'choice', options: TIP, answer: 0 },
+      { label: 'Extra za l', type: 'choice', options: EXTRA9, answer: 5 },
+      { label: 'algoritam spajanja (FORMAT=TREE)', type: 'choice', options: TREE, answer: 1 },
+      { label: 'od koje tablice se gradi hash tablica (alias)?', type: 'text', answer: 's' },
+    ],
+    explain: 'Bez indeksa MySQL (od 8.0.18) koristi hash join: manju tablicu student (300 redova) učita u hash tablicu u memoriji (čvor Hash), a zatim jednom pročita log_pristupa i za svaki red traži par u hash tablici. U tabličnom planu to je Using join buffer (hash join). Starije verzije ovdje su koristile blok ugniježđenu petlju (Block Nested Loop, slajd 41).',
+    note: 'Ako si već riješio E3, tvoja kopija baze ima indeks idx_korisnik i plan je drugačiji. Gumb „Vrati bazu” vraća početno stanje.',
+    hints: ['U FORMAT=TREE potraži čvor Hash: ispod njega je tablica od koje se gradi hash tablica.'] },
+
+  { id: 'E3', s: 'E', slide: 36, star: true, type: 'sql', title: 'Indeks mijenja algoritam',
+    text: 'Stvori indeks idx_korisnik na stupcu korisnicko_ime tablice student, a zatim ponovo izvrši EXPLAIN FORMAT=TREE za upit iz E2.',
+    sol: 'CREATE INDEX idx_korisnik ON student (korisnicko_ime);',
+    tests: [
+      { sql: 'SHOW INDEX FROM student;', why: 'tablica student mora imati indeks idx_korisnik na stupcu korisnicko_ime' },
+      { sql: 'EXPLAIN SELECT s.prezime, l.vrijeme FROM log_pristupa l JOIN student s ON s.korisnicko_ime = l.korisnik;', why: 'plan mora za tablicu s koristiti idx_korisnik (type ref)' },
+    ],
+    explain: 'S indeksom optimizator bira indeksiranu ugniježđenu petlju: čita log_pristupa (5000 redova) i za svaki red traži studenta u indeksu (Index lookup on s using idx_korisnik). Za ovakav upit, koji ionako čita cijeli dnevnik, hash join je također dobar; indeks najviše pomaže kad se dnevnik prethodno filtrira (npr. po vremenu).',
+    hints: ['CREATE INDEX ime ON tablica (stupac);'] },
+
+  { id: 'E4', s: 'E', slide: 35, type: 'fields', sandbox: true, title: 'Grupiranje',
+    text: 'Izvrši EXPLAIN za SELECT jmbag, COUNT(*) FROM predana_zadaca GROUP BY jmbag; i za SELECT bodovi, COUNT(*) FROM predana_zadaca GROUP BY bodovi;',
+    fields: [
+      { label: 'Extra za GROUP BY jmbag', type: 'choice', options: EXTRA9, answer: 2 },
+      { label: 'key za GROUP BY jmbag', type: 'text', answer: 'jmbag' },
+      { label: 'Extra za GROUP BY bodovi', type: 'choice', options: EXTRA9, answer: 3 },
+    ],
+    explain: 'Indeks jmbag (uz strani ključ) već je sortiran po jmbag-u, pa su redovi iste grupe susjedni i COUNT(*) se računa jednim prolazom kroz indeks (Using index, pokrivajući indeks). Za bodovi indeksa nema: MySQL grupe skuplja u privremenoj tablici (Using temporary), što u FORMAT=TREE piše kao Aggregate using temporary table (slajd 35).',
+    hints: ['Je li tablica već sortirana po stupcu grupiranja?'] },
+
+  { id: 'E5', s: 'E', slide: 39, type: 'sql', title: 'Upit sa slajda 39 bez NATURAL JOIN',
+    text: 'Prepiši upit sa slajda 39 (prosječna veličina zadnje predaje po zadaći) tako da sve spojeve napišeš s JOIN … ON ili JOIN … USING, bez NATURAL JOIN. Rezultat mora ostati isti.',
+    sol: 'SELECT z.kratki_naziv,\n       AVG(d.ukupna_velicina) AS prosjecna_zadnja_velicina_zadace\nFROM zadaca z\n  JOIN predana_zadaca p ON p.zad_id = z.zad_id\n  JOIN (SELECT pre_zad_id, MAX(datum_predaje) AS datum_predaje\n        FROM datoteka GROUP BY pre_zad_id) AS zadnja\n    ON zadnja.pre_zad_id = p.pre_zad_id\n  JOIN datoteka d ON d.pre_zad_id = zadnja.pre_zad_id\n                 AND d.datum_predaje = zadnja.datum_predaje\nGROUP BY z.kratki_naziv;',
+    expectSql: 'SELECT kratki_naziv, AVG(zadnja_velicina_zadace) AS prosjecna_zadnja_velicina_zadace FROM zadaca NATURAL JOIN predana_zadaca NATURAL JOIN (SELECT pre_zad_id, ukupna_velicina AS zadnja_velicina_zadace FROM datoteka NATURAL JOIN (SELECT pre_zad_id, MAX(datum_predaje) AS datum_predaje FROM datoteka GROUP BY pre_zad_id) AS datum_zadnje_predaje) AS velicina_zadnje_predaje GROUP BY kratki_naziv;',
+    forbid: '\\bNATURAL\\b', forbidMsg: 'Upit još sadrži NATURAL JOIN. Napiši uvjete spajanja eksplicitno (JOIN … ON ili JOIN … USING).',
+    explain: 'NATURAL JOIN spaja po svim stupcima istog imena, pa se upit tiho promijeni kad se tablici doda stupac istog imena (npr. datum_predaje u predana_zadaca). Eksplicitni uvjeti to sprječavaju i optimizatoru i čitatelju jasno pokazuju stupce spoja. Izvedena tablica zadnja ima jedan red po predaji; u MySQL-u se materijalizira i dobiva automatski indeks <auto_key0> (slajd 41).',
+    hints: ['Izvedena tablica s MAX(datum_predaje) po pre_zad_id ostaje ista.', 'Datoteku zadnje predaje nađi spajanjem po pre_zad_id i datum_predaje.'] },
+
+  { id: 'E6', s: 'E', slide: 41, type: 'fields', sandbox: true, title: 'Spoj triju tablica',
+    text: 'Izvrši EXPLAIN SELECT z.kratki_naziv, AVG(d.ukupna_velicina) FROM zadaca z JOIN predana_zadaca p ON p.zad_id = z.zad_id JOIN datoteka d ON d.pre_zad_id = p.pre_zad_id GROUP BY z.kratki_naziv;',
+    fields: [
+      { label: 'broj redaka plana', type: 'num', answer: 3, tol: 0, unit: '' },
+      { label: 'Extra za p', type: 'choice', options: EXTRA9, answer: 2 },
+      { label: 'type za d', type: 'choice', options: TIP, answer: 3 },
+      { label: 'Extra za z', type: 'choice', options: EXTRA9, answer: 3 },
+    ],
+    explain: 'Plan je lijevo-duboko stablo: zadaca se čita scanom, predaje indeksom zad_id, a datoteke indeksom pre_zad_id (ref). Za p je indeks pokrivajući (Using index), jer upit iz p treba samo zad_id i pre_zad_id, a InnoDB uz svaki ključ sekundarnog indeksa sprema primarni ključ. Grupiranje po kratki_naziv traži privremenu tablicu, što se prikazuje u retku prve tablice. Usporedi sa slajdom 41.',
+    hints: ['Svaki redak plana je jedna tablica.', 'EXPLAIN FORMAT=TREE pokazuje dvije ugniježđene petlje.'] },
+
+  // F — statistike
+  { id: 'F1', s: 'F', slide: 44, type: 'sql', title: 'ANALYZE TABLE',
+    text: 'Osvježi statistiku tablica zadaca, predana_zadaca i datoteka jednom naredbom (slajd 44).',
+    sol: 'ANALYZE TABLE zadaca, predana_zadaca, datoteka;',
+    expectSql: 'ANALYZE TABLE zadaca, predana_zadaca, datoteka;',
+    expectMsg: 'Rezultat se ne slaže: naredba treba vratiti po jedan redak sa statusom OK za svaku od tri tablice.',
+    explain: 'ANALYZE TABLE ponovo procjenjuje kardinalnost indeksa (broj različitih vrijednosti), koju optimizator koristi za procjenu stupca rows. InnoDB to radi na uzorku stranica, pa je naredba brza i ne blokira tablicu dugo. U PostgreSQL-u isto radi ANALYZE ili VACUUM ANALYZE.',
+    hints: ['Tablice se navode odvojene zarezom.'] },
+
+  { id: 'F2', s: 'F', slide: 43, star: true, type: 'fields', sandbox: true, title: 'Histogram',
+    text: 'Izvrši EXPLAIN SELECT * FROM datoteka WHERE ukupna_velicina > 900000; zatim ANALYZE TABLE datoteka UPDATE HISTOGRAM ON ukupna_velicina; i ponovo isti EXPLAIN.',
+    fields: [
+      { label: 'filtered prije histograma', type: 'num', answer: 33.33, tol: 0.005, unit: '%' },
+      { label: 'filtered nakon histograma', type: 'num', answer: 'calc', calc: 'SELECT ROUND(100.0 * SUM(ukupna_velicina > 900000) / COUNT(*), 2) FROM datoteka', tol: 0.005, unit: '%' },
+      { label: 'što se promijenilo?', type: 'choice', options: ['samo procjena filtered; tablica se i dalje čita scanom', 'plan sada koristi indeks', 'upit vraća druge retke'], answer: 0 },
+    ],
+    explain: 'Bez statistike za stupac MySQL za uvjet > pretpostavlja trećinu redova. Histogram (MySQL 8, slajd 43) opisuje raspodjelu vrijednosti, pa je procjena točna (oko 9 % datoteka veće je od 900.000 B). Histogram nije indeks: ne ubrzava čitanje, ali bolja procjena pomaže optimizatoru pri izboru redoslijeda i algoritma spajanja.',
+    hints: ['Naredbe možeš izvršiti zajedno, odvojene točkom sa zarezom.'] },
+
+  { id: 'F3', s: 'F', slide: 43, type: 'multi', title: 'Što vrijedi za statistiku?',
+    text: 'Odaberi točne tvrdnje (slajdovi 43–44).',
+    options: ['optimizator procjenjuje trošak plana iz statistike tablica', 'MySQL InnoDB statistiku računa na uzorku stranica', 'statistika se uvijek ažurira odmah nakon svake promjene podataka', 'zastarjela statistika može dovesti do lošeg plana', 'histogram ubrzava pretraživanje kao indeks', 'u PostgreSQL-u statistiku osvježava naredba ANALYZE (ili VACUUM ANALYZE)'],
+    answer: [0, 1, 3, 5],
+    explain: 'Statistika je procjena: InnoDB je računa na uzorku i osvježava je automatski tek nakon većih promjena (oko 10 % redova), pa nakon masovnog unosa vrijedi pokrenuti ANALYZE TABLE. Histogram mijenja samo procjenu, ne način čitanja. PostgreSQL ima ANALYZE, a VACUUM ANALYZE uz to čisti mrtve retke.',
+    hints: ['Statistika je sažetak podataka, ne struktura za pretraživanje.'] },
+];
+</script>
+<script>
+(() => {
+  const NB_URL = 'NB_URL_09';
+  const $ = id => document.getElementById(id);
+  const h = (tag, attrs = {}, ...kids) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+      else if (v === true) e.setAttribute(k, ''); else if (v !== false && v != null) e.setAttribute(k, v);
+    }
+    for (const k of kids.flat()) if (k != null && k !== false) e.append(k.nodeType ? k : document.createTextNode(String(k)));
+    return e;
+  };
+  if (!/^https:/.test(NB_URL)) $('askLink').hidden = true;
+
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('sqlvj9:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('sqlvj9:' + k, JSON.stringify(v)); } catch (e) { } },
+  };
+  let solved = new Set(store.get('solved', []));
+  let cur = 0;
+  const secOf = id => SECTIONS.find(s => s.id === id);
+  const fmtNum = x => typeof x !== 'number' ? String(x) : Number.isInteger(x) ? x.toLocaleString('hr-HR') : x.toLocaleString('hr-HR', { maximumFractionDigits: 4 });
+
+  // ---------- popis zadataka ----------
+  function renderNav() {
+    const nav = $('taskNav'); nav.innerHTML = '';
+    for (const s of SECTIONS) {
+      const list = TASKS.map((t, i) => [t, i]).filter(([t]) => t.s === s.id);
+      const done = list.filter(([t]) => solved.has(t.id)).length;
+      nav.append(h('div', { class: 'sec' },
+        h('h3', {}, `${s.id} · ${s.title}`, h('span', {}, `${done}/${list.length}`)),
+        h('ul', {}, list.map(([t, i]) => h('li', {}, h('button', { class: 'tbtn', 'data-i': i, 'aria-current': i === cur ? 'true' : 'false', onclick: () => go(i) },
+          h('span', { class: 'tid' }, t.id), h('span', { class: 'ttl' }, t.title + (t.star ? ' ★' : '')), h('span', { class: 'dot' }, solved.has(t.id) ? '✓' : '')))))));
+    }
+    $('progTxt').textContent = `${solved.size} / ${TASKS.length} riješeno`;
+    $('progBar').style.width = (100 * solved.size / TASKS.length) + '%';
+  }
+
+  // ---------- odgovori ----------
+  function renderAnswer(t) {
+    const box = $('answer'); box.innerHTML = '';
+    $('sqlBox').hidden = !(t.type === 'sql' || t.sandbox); box.hidden = t.type === 'sql';
+    const draft = store.get('draft:' + t.id, null);
+    if (t.type === 'fields') {
+      const g = h('div', { class: 'fields' });
+      t.fields.forEach((f, i) => {
+        const id = `f_${t.id}_${i}`; let input;
+        if (f.type === 'choice') input = h('select', { id }, h('option', { value: '' }, '— odaberi —'), f.options.map((o, k) => h('option', { value: k }, o)));
+        else input = h('input', { id, type: 'text', inputmode: f.type === 'num' ? 'decimal' : 'text', autocomplete: 'off', spellcheck: 'false', class: f.type === 'text' ? 'mono' : '', placeholder: f.type === 'text' ? 'npr. PRIMARY ili z' : f.type === 'list' ? 'npr. 1 2 3' : '' });
+        if (draft && draft[i] != null) input.value = draft[i];
+        input.addEventListener('input', saveDraft); input.addEventListener('change', saveDraft);
+        input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doCheck(); } });
+        g.append(h('label', { class: 'fl', for: id }, f.label), h('div', { class: 'fi' }, input, f.unit ? h('span', { class: 'unit' }, f.unit) : null, h('span', { class: 'mark', id: id + '_m', 'aria-live': 'polite' })));
+      });
+      box.append(g);
+    } else if (t.type === 'multi') {
+      const ul = h('div', { class: 'multi' });
+      t.options.forEach((o, i) => {
+        const cb = h('input', { type: 'checkbox', id: `m_${t.id}_${i}`, value: i });
+        if (Array.isArray(draft) && draft.includes(i)) cb.checked = true;
+        cb.addEventListener('change', saveDraft);
+        ul.append(h('label', { class: 'chk' }, cb, ' ', h('code', {}, o)));
+      });
+      box.append(ul);
+    }
+    if (t.type === 'sql') $('sql').value = draft || '';
+    else if (t.sandbox) $('sql').value = store.get('sandbox:' + t.id, '');
+  }
+  function collect(t) {
+    if (t.type === 'fields') return t.fields.map((f, i) => $(`f_${t.id}_${i}`).value);
+    if (t.type === 'multi') return t.options.map((_, i) => i).filter(i => $(`m_${t.id}_${i}`).checked);
+    if (t.type === 'sql') return $('sql').value;
+  }
+  function saveDraft() { const t = TASKS[cur]; store.set('draft:' + t.id, collect(t)); if (t.sandbox) store.set('sandbox:' + t.id, $('sql').value); }
+  function feedback(ok, msg) { const f = $('feedback'); f.hidden = false; f.className = 'feedback ' + (ok ? 'ok' : 'err'); f.textContent = msg; }
+  function markSolved(t) { if (!solved.has(t.id)) { solved.add(t.id); store.set('solved', [...solved]); renderNav(); } }
+
+  function doCheck() {
+    const t = TASKS[cur];
+    $('expPanel').hidden = true;
+    if (t.type === 'sql') {
+      if (!SQLOBJ) { feedback(false, 'Baza se još učitava, pokušaj za trenutak.'); return; }
+      saveDraft();
+      const r = SQLCHK.check(SQLOBJ, INIT_SQL, t, $('sql').value);
+      feedback(r.ok, r.msg);
+      if (r.exp && !r.ok) { $('expPanel').hidden = false; $('expOut').textContent = SQL8.table(r.exp); }
+      if (r.ok) markSolved(t);
+      return;
+    }
+    if (t.fields && t.fields.some(f => f.answer === 'calc')) { feedback(false, 'Baza se još učitava, pokušaj za trenutak.'); return; }
+    const r = CHK.check(t, collect(t));
+    if (t.type === 'fields') r.res.forEach((x, i) => { const m = $(`f_${t.id}_${i}_m`); m.textContent = x.ok ? '✓' : (x.empty ? '' : '✗'); m.className = 'mark ' + (x.ok ? 'ok' : 'err'); });
+    feedback(r.ok, r.msg);
+    if (r.ok) markSolved(t);
+  }
+
+  // ---------- prikaz zadatka ----------
+  let hintN = 0;
+  function go(i) {
+    cur = Math.max(0, Math.min(TASKS.length - 1, i)); store.set('current', TASKS[cur].id);
+    const t = TASKS[cur], s = secOf(t.s);
+    $('tMeta').textContent = `${t.id}${t.star ? ' ★' : ''} · ${s.title}`; $('tSlide').textContent = 'slajd ' + t.slide;
+    $('tTitle').textContent = t.title; $('tText').textContent = t.text;
+    $('tNote').hidden = !t.note; $('tNote').textContent = t.note || '';
+    $('feedback').hidden = true; $('expPanel').hidden = true; $('hints').innerHTML = ''; hintN = 0; $('solPanel').hidden = true;
+    $('hintBtn').disabled = false;
+    renderAnswer(t); renderNav(); showLab(s);
+    if (t.type === 'sql' || t.sandbox) {
+      $('resTitle').textContent = 'Rezultat'; $('resInfo').textContent = ''; $('resOut').className = 'out msg';
+      $('resOut').textContent = !SQLOBJ ? 'Učitavam bazu podataka…' : (ensureSetup(t) || 'Napiši naredbu i pritisni Izvrši (Ctrl + Enter).');
+    }
+  }
+  $('prevBtn').onclick = () => go(cur - 1); $('nextBtn').onclick = () => go(cur + 1);
+  $('checkBtn').onclick = doCheck;
+  $('hintBtn').onclick = () => {
+    const t = TASKS[cur]; if (hintN >= t.hints.length) return;
+    $('hints').append(h('div', { class: 'hint' }, h('b', {}, `Naputak ${hintN + 1}`), t.hints[hintN])); hintN++;
+    if (hintN >= t.hints.length) $('hintBtn').disabled = true;
+  };
+  $('solBtn').onclick = () => {
+    const t = TASKS[cur], p = $('solBody'); p.innerHTML = '';
+    if (t.type === 'fields') p.append(h('ul', { class: 'solist' }, t.fields.map(f => h('li', {}, h('span', {}, f.label + ': '), h('b', {}, f.type === 'choice' ? f.options[f.answer] : f.type === 'num' ? fmtNum(f.answer) + (f.unit ? ' ' + f.unit : '') : Array.isArray(f.answer) ? f.answer.join(' ') : String(f.answer))))));
+    if (t.type === 'multi') p.append(h('ul', { class: 'solist' }, t.answer.map(i => h('li', {}, h('code', {}, t.options[i])))));
+    if (t.type === 'sql') p.append(h('pre', { class: 'code' }, t.sol));
+    p.append(h('p', { class: 'expl' }, t.explain));
+    $('solCopy').hidden = t.type !== 'sql';
+    $('solPanel').hidden = false;
+  };
+  $('solCopy').onclick = () => { $('sql').value = TASKS[cur].sol; saveDraft(); $('sql').focus(); };
+
+  // ---------- SQL ----------
+  let SQLOBJ = null, db = null; const applied = new Set();
+  function freshDb() { const d = new SQLOBJ.Database(); d.exec('PRAGMA foreign_keys = ON;'); d.exec(INIT_SQL); SQL8.attach(d); return d; }
+  // Priprema zadatka (npr. indeks idx_primanja) izvodi se jednom u studentovoj kopiji baze.
+  function ensureSetup(t) {
+    if (!t.setup || applied.has(t.id)) return '';
+    applied.add(t.id);
+    const outs = SQL8.run(db, t.setup);
+    const made = SQL8.split(t.setup).map(s => (/INDEX\s+`?(\w+)`?\s+ON\s+`?(\w+)/i.exec(s) || []).slice(1)).filter(x => x.length).map(x => `${x[0]} na tablici ${x[1]}`);
+    const dup = outs.some(o => o.errno === 1061);
+    renderLabIfPlan();
+    return `Pripremljeno u tvojoj kopiji baze: indeks ${made.join(', ')}${dup ? ' (već je postojao)' : ''}.\nNapiši naredbu i pritisni Izvrši (Ctrl + Enter).`;
+  }
+  function hintFor(no) {
+    if (no === 1061) return '\n\nIndeks s tim imenom već postoji na toj tablici. Obriši ga s DROP INDEX ime ON tablica; ili odaberi drugo ime. Popis indeksa je desno.';
+    if (no === 1091) return '\n\nTakav indeks ne postoji na toj tablici. Provjeri ime sa SHOW INDEX FROM tablica;.';
+    if (no === 1553) return '\n\nOvaj indeks treba strani ključ: bez njega baza ne bi mogla brzo provjeravati referencijalni integritet.';
+    if (no === 1170) return '\n\nZa stupce TEXT i BLOB MySQL traži duljinu prefiksa, npr. (opis(10)).';
+    if (no === 1089) return '\n\nDuljina prefiksa ne smije biti veća od duljine stupca, a prefiks se može zadati samo nizovima znakova.';
+    if (no === 1235) return '';
+    if (no === 1146) return '\n\nTablica ne postoji. Tablice baze su zadaca, student, predana_zadaca, datoteka i log_pristupa.';
+    if (no === 1054) return '\n\nStupac ne postoji. Popis stupaca vidiš s DESCRIBE tablica;.';
+    if (no === 1064) return '\n\nProvjeri sintaksu. Indeks se briše s DROP INDEX ime ON tablica; (MySQL traži i ime tablice).';
+    return '';
+  }
+  function runSql(src) {
+    if (!db) return;
+    const t = TASKS[cur]; if (t.sandbox || t.type === 'sql') ensureSetup(t);
+    const outs = SQL8.run(db, src);
+    const o = $('resOut'), parts = []; let err = false;
+    for (const x of outs) {
+      if (x.error) { parts.push(x.error + hintFor(x.errno)); err = true; }
+      else if (x.result) parts.push((outs.length > 1 ? x.stmt.replace(/\s+/g, ' ') + '\n' : '') + (x.tree ? 'EXPLAIN\n' + x.result.values[0][0] : SQL8.table(x.result)));
+      else parts.push((outs.length > 1 ? x.stmt.replace(/\s+/g, ' ') + '\n' : '') + x.msg);
+    }
+    o.className = 'out' + (err ? ' error' : ''); o.textContent = parts.join('\n\n') || 'Nema naredbi.';
+    $('resTitle').textContent = outs.some(x => x.explain) ? 'Plan izvođenja' : 'Rezultat';
+    $('resInfo').textContent = outs.length ? `${outs.length} naredb${outs.length === 1 ? 'a' : outs.length < 5 ? 'e' : 'i'}` : '';
+    renderLabIfPlan();
+  }
+  $('runBtn').onclick = () => { saveDraft(); runSql($('sql').value); };
+  $('sql').addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); $('runBtn').click(); } });
+  $('sql').addEventListener('input', saveDraft);
+  $('resetBtn').onclick = () => { if (!db) return; db.close(); db = freshDb(); applied.clear(); $('resOut').className = 'out msg'; $('resOut').textContent = 'Baza je vraćena na početno stanje (obrisani su i svi tvoji indeksi i histogrami).'; SQL8.meta(db).last = null; renderLabIfPlan(); };
+
+  // ---------- laboratorij ----------
+  let labNow = null; const LAB = {};
+  function showLab(s) {
+    if (labNow === s.lab) return;
+    labNow = s.lab; $('labTitle').textContent = 'Laboratorij · ' + ({ trosak: 'trošak operacija', sort: 'vanjsko sortiranje', plan: 'plan izvođenja' })[s.lab]; $('labInfo').textContent = (/[–,]/.test(s.slides) ? 'slajdovi ' : 'slajd ') + s.slides;
+    const b = $('labBody'); b.innerHTML = ''; LAB[s.lab](b);
+  }
+  function renderLabIfPlan() { if (labNow === 'plan' && $('planBox')) drawPlan(); }
+
+  // Trošak selekcije i spajanja (DSC 12.3 i 12.5, broj prijenosa blokova)
+  LAB.trosak = b => {
+    const inp = (id, v, lab) => h('label', { class: 'li' }, lab, h('input', { id, type: 'text', inputmode: 'decimal', value: v }));
+    const sOut = h('div', { id: 'selOut' });
+    const jBox = h('div', { id: 'joinBox' });
+    b.append(h('p', { class: 'lab-p' }, 'Procjena broja prijenosa blokova prema DSC-u (poglavlje 12). Mijenjaj vrijednosti; r je vanjska relacija.'),
+      h('h5', { class: 'lab-h' }, 'Selekcija (slajd 19)'),
+      h('div', { class: 'lgrid' }, inp('sB', '10.000', 'blokova tablice b'), inp('sH', '3', 'visina B+ stabla h')), sOut,
+      h('h5', { class: 'lab-h' }, 'Spajanje r ⋈ s (slajdovi 25–33)'),
+      h('div', { class: 'lgrid' }, inp('jNr', '5000', 'n_r (redova)'), inp('jBr', '100', 'b_r (blokova)'), inp('jNs', '10.000', 'n_s (redova)'), inp('jBs', '400', 'b_s (blokova)'), inp('jC', '5', 'c (traženje u indeksu)')),
+      h('div', { class: 'lrow' }, h('button', { class: 'btn', id: 'jSwap', onclick: () => { const v = id => $(id).value; const [a, b2, c, d] = ['jNr', 'jBr', 'jNs', 'jBs'].map(v); $('jNr').value = c; $('jBr').value = d; $('jNs').value = a; $('jBs').value = b2; calc(); } }, 'Zamijeni r i s'),
+        h('button', { class: 'btn', onclick: () => { $('jNr').value = '5000'; $('jBr').value = '100'; $('jNs').value = '10.000'; $('jBs').value = '400'; $('jC').value = '5'; calc(); } }, 'Primjer iz DSC-a (student, takes)')),
+      jBox);
+    const calc = () => {
+      const [B, H] = ['sB', 'sH'].map(id => CHK.parseNum($(id).value));
+      sOut.innerHTML = '';
+      if (!(B > 0) || !(H >= 1)) sOut.append(h('p', { class: 'lab-p' }, 'Upiši pozitivne brojeve.'));
+      else sOut.append(h('table', { class: 'lt' }, h('tbody', {}, [
+        ['linearno, bilo koji uvjet', 'b', B], ['linearno, jednakost na ključu (prosjek)', 'b / 2', Math.ceil(B / 2)],
+        ['binarno, sortirana datoteka', '⌈log₂ b⌉', Math.ceil(Math.log2(B))], ['B+ indeks, jednakost na ključu', 'h + 1', H + 1]]
+        .map(r => h('tr', {}, h('td', {}, r[0]), h('td', { class: 'mono' }, r[1]), h('td', { class: 'num' }, fmtNum(r[2])))))));
+      const [nr, br, ns, bs, c] = ['jNr', 'jBr', 'jNs', 'jBs', 'jC'].map(id => CHK.parseNum($(id).value));
+      jBox.innerHTML = '';
+      if ([nr, br, ns, bs, c].some(x => !(x > 0))) { jBox.append(h('p', { class: 'lab-p' }, 'Upiši pozitivne brojeve.')); return; }
+      const rows = [
+        ['ugniježđena petlja', 'n_r · b_s + b_r', nr * bs + br, 'slajd 26'],
+        ['… manja tablica u memoriji', 'b_r + b_s', br + bs, 'najbolji slučaj'],
+        ['blok ugniježđena petlja', 'b_r · b_s + b_r', br * bs + br, 'DSC 12.5.2'],
+        ['petlja s indeksom na s', 'b_r + n_r · c', br + nr * c, 'slajd 27'],
+        ['sort-merge (sortirane)', 'b_r + b_s', br + bs, 'slajd 31'],
+        ['hash join', '3(b_r + b_s)', 3 * (br + bs), 'slajdovi 32–33'],
+      ];
+      const max = Math.max(...rows.map(r => r[2])), min = Math.min(...rows.filter((r, i) => i !== 1).map(r => r[2]));
+      jBox.append(h('table', { class: 'lt' }, h('thead', {}, h('tr', {}, h('th', {}, 'algoritam'), h('th', {}, 'formula'), h('th', { class: 'num' }, 'blokova'))),
+        h('tbody', {}, rows.map((r, i) => h('tr', { class: i !== 1 && r[2] === min ? 'best' : '' },
+          h('td', {}, r[0], h('br'), h('small', {}, r[3])), h('td', { class: 'mono' }, r[1]),
+          h('td', { class: 'num' }, fmtNum(r[2]), h('div', { class: 'cbar', title: fmtNum(r[2]) }, h('i', { style: `width:${Math.max(1, Math.round(100 * Math.log10(r[2] + 1) / Math.log10(max + 1)))}%` }))))))),
+        h('p', { class: 'lab-p' }, 'Stupci su u logaritamskom mjerilu. Sort-merge pretpostavlja već sortirane tablice; inače treba dodati trošak sortiranja (laboratorij u odjeljku C).'));
+    };
+    b.querySelectorAll('input').forEach(x => x.addEventListener('input', calc)); calc();
+  };
+
+  // Vanjsko sortiranje spajanjem (DSC 12.4, slajd 23)
+  LAB.sort = b => {
+    const out = h('div', { id: 'sortOut', class: 'sortsim' });
+    const fOut = h('pre', { class: 'lab-out mono', id: 'sortF' });
+    b.append(h('p', { class: 'lab-p' }, 'Simulacija: u memoriju stane M vrijednosti. Prva faza stvara sortirane dijelove, a svaki prolaz spaja po M − 1 dijelova.'),
+      h('label', { class: 'li wide' }, 'vrijednosti (odvojene razmakom)', h('input', { id: 'sVals', type: 'text', value: '24 19 31 33 14 16 16 21 3 2 7 14' })),
+      h('div', { class: 'lrow' }, h('label', { class: 'li' }, 'M', h('select', { id: 'sM' }, [3, 4, 5, 6].map(n => h('option', { value: n }, String(n))))),
+        h('button', { class: 'btn', onclick: () => { const a = []; for (let i = 0; i < 20; i++) a.push(1 + Math.floor(Math.random() * 99)); $('sVals').value = a.join(' '); sim(); } }, 'Slučajne vrijednosti')),
+      out,
+      h('h5', { class: 'lab-h' }, 'Trošak za veliku tablicu'),
+      h('div', { class: 'lgrid' }, h('label', { class: 'li' }, 'blokova b', h('input', { id: 'sfB', type: 'text', inputmode: 'decimal', value: '10.000' })), h('label', { class: 'li' }, 'memorija M (blokova)', h('input', { id: 'sfM', type: 'text', inputmode: 'decimal', value: '11' }))),
+      fOut);
+    const run = a => h('span', { class: 'run' }, a.map(x => h('span', {}, String(x))));
+    const dio = n => n % 10 === 1 && n % 100 !== 11 ? 'dio' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'dijela' : 'dijelova';
+    const sim = () => {
+      out.innerHTML = '';
+      const vals = ($('sVals').value.match(/-?\d+(?:[.,]\d+)?/g) || []).map(x => +x.replace(',', '.')).slice(0, 40), M = +$('sM').value;
+      if (!vals.length) { out.append(h('p', { class: 'lab-p' }, 'Upiši barem jednu vrijednost.')); return; }
+      let runs = []; for (let i = 0; i < vals.length; i += M) runs.push(vals.slice(i, i + M).sort((x, y) => x - y));
+      out.append(h('div', { class: 'srow' }, h('b', {}, 'ulaz'), run(vals)));
+      out.append(h('div', { class: 'srow' }, h('b', {}, `faza 1: ${runs.length} ${dio(runs.length)}`), runs.map(run)));
+      let pass = 0;
+      while (runs.length > 1) {
+        pass++; const nxt = [];
+        for (let i = 0; i < runs.length; i += M - 1) nxt.push(runs.slice(i, i + M - 1).flat().sort((x, y) => x - y));
+        runs = nxt;
+        out.append(h('div', { class: 'srow' }, h('b', {}, `prolaz ${pass}: ${runs.length} ${dio(runs.length)}`), runs.map(run)));
+      }
+      out.append(h('p', { class: 'lab-p' }, `Prolaza spajanja: ${pass}. Svaki prolaz spaja po ${M - 1} ${dio(M - 1)} jer jedno mjesto u memoriji treba za izlaz.`));
+    };
+    const fcalc = () => {
+      const B = CHK.parseNum($('sfB').value), M = CHK.parseNum($('sfM').value);
+      if (!(B > 0) || !(M >= 3)) { fOut.textContent = 'b > 0, M ≥ 3'; return; }
+      const runs = Math.ceil(B / M); const passes = runs <= 1 ? 0 : Math.ceil(Math.log(B / M) / Math.log(M - 1) - 1e-12);
+      fOut.textContent = `dijelova: ⌈${fmtNum(B)} / ${fmtNum(M)}⌉ = ${fmtNum(runs)}\nprolaza: ⌈log_${fmtNum(M - 1)}(${fmtNum(B)} / ${fmtNum(M)})⌉ = ${passes}\nprijenosa: ${fmtNum(B)} · (2 · ${passes} + 1) = ${fmtNum(B * (2 * passes + 1))}`;
+    };
+    $('sVals').addEventListener('input', sim); $('sM').addEventListener('change', sim);
+    $('sfB').addEventListener('input', fcalc); $('sfM').addEventListener('input', fcalc);
+    sim(); fcalc();
+  };
+
+  // Plan izvođenja
+  const TYPE = { const: 'najviše jedan red, preko primarnog ili jedinstvenog ključa; baza ga pročita već pri planiranju', eq_ref: 'za svaki red prethodne tablice točno jedan red, preko primarnog ili jedinstvenog ključa', ref: 'svi redovi s istom vrijednošću ključa, preko indeksa koji nije jedinstven', range: 'raspon iz indeksa (>, <, BETWEEN, IN, LIKE \'abc%\')', index: 'čita se cijeli indeks umjesto tablice', ALL: 'scan cijele tablice: čita se svaki red' };
+  const EXTRA = { 'Using where': 'uvjet se provjerava na pročitanim redovima', 'Using index': 'pokrivajući indeks: tablica se ne čita', 'Using index condition': 'dio uvjeta provjerava se već u indeksu', 'Using filesort': 'rezultat se dodatno sortira', 'Using temporary': 'za grupiranje se stvara privremena tablica', 'Using join buffer (hash join)': 'spoj bez indeksa: hash join (slajdovi 32–33)', 'Using join buffer (Block Nested Loop)': 'blok ugniježđena petlja (MySQL prije 8.0.20)', 'no matching row in const table': 'traženi red ne postoji, tablica se ne čita' };
+  LAB.plan = b => { b.append(h('p', { class: 'lab-p' }, 'Nakon svake naredbe EXPLAIN ovdje je plan objašnjen riječima: kako se čita svaka tablica i kojim se algoritmom spaja s prethodnima. EXPLAIN FORMAT=TREE prikazuje isti plan kao stablo operacija.'), h('div', { id: 'planBox' })); drawPlan(); };
+  function drawPlan() {
+    const box = $('planBox'); if (!box) return; box.innerHTML = '';
+    if (!db) { box.append(h('p', { class: 'lab-p' }, 'Učitavam bazu…')); return; }
+    const last = SQL8.meta(db).last;
+    box.append(h('h5', { class: 'lab-h' }, 'Zadnji plan'));
+    if (!last) box.append(h('p', { class: 'lab-p' }, 'Izvrši naredbu EXPLAIN SELECT … u editoru.'));
+    else if (last.noMatch) box.append(h('div', { class: 'pstep' }, h('b', {}, 'no matching row in const table'), h('p', {}, EXTRA['no matching row in const table'] + '. Planer je to saznao iz indeksa primarnog ključa, pa se tablica uopće ne čita.')));
+    else {
+      box.append(h('pre', { class: 'lab-out mono psql' }, last.sql.replace(/\s+/g, ' ')));
+      if (last.tree) box.append(h('pre', { class: 'lab-out mono ptree' }, last.tree));
+      last.plan.forEach((p, k) => {
+        const pct = Math.max(1, Math.round(100 * Math.min(p.rows, p.N) / Math.max(1, p.N)));
+        box.append(h('div', { class: 'pstep' },
+          h('div', { class: 'phead' }, h('b', {}, `${k + 1}. ${p.alias}`), h('code', { class: 'ptype t-' + p.type }, p.type), p.key ? h('code', {}, p.key) : h('span', { class: 'muted' }, 'bez indeksa')),
+          k ? h('p', { class: 'palg' }, '⋈ ', h('b', {}, p.hj ? 'hash join' : p.key ? 'ugniježđena petlja s indeksom' : 'blok ugniježđena petlja'), p.hj ? ' (slajdovi 32–33): prethodne tablice idu u hash tablicu, ova se čita jednom' : p.key ? ` (slajd 27): za svaki prethodni red traži se u indeksu ${p.key}` : ' (slajd 26)') : null,
+          h('p', {}, TYPE[p.type] + '.'),
+          h('div', { class: 'pbar', title: `${p.rows} od ${p.N} redova` }, h('i', { style: `width:${pct}%` })),
+          h('p', { class: 'small2' }, `${k ? 'po redu prethodne tablice: ' : ''}čita ${p.rows} od ${p.N} redova${p.filtered < 100 ? `, a uvjet prolazi oko ${p.filtered.toFixed(2)} %` : ''}`),
+          p.extra.length ? h('ul', { class: 'pex' }, p.extra.map(e => h('li', {}, h('code', {}, e), ' ', EXTRA[e] || ''))) : null,
+          p.possible && !p.key ? h('p', { class: 'small2' }, `Indeks ${p.possible.join(', ')} postoji, ali ga plan ne koristi.`) : null));
+      });
+    }
+    box.append(h('h5', { class: 'lab-h' }, 'Indeksi u tvojoj kopiji baze'));
+    for (const t of ['zadaca', 'student', 'predana_zadaca', 'datoteka', 'log_pristupa', ...SQL8.run(db, 'SHOW TABLES')[0].result.values.map(r => r[0]).filter(x => !['zadaca', 'student', 'predana_zadaca', 'datoteka', 'log_pristupa'].includes(x))]) {
+      let ix; try { ix = SQL8.indexes(db, t); } catch (e) { continue; }
+      const n = db.exec(`SELECT COUNT(*) FROM "${t}"`)[0].values[0][0];
+      box.append(h('div', { class: 'tbl' }, h('h4', {}, t, h('em', {}, `${n} redova`)), h('ul', {}, ix.map(i => h('li', { class: i.primary ? 'pk' : '' }, h('span', {}, i.name), h('span', {}, i.cols.map(c => c.name + (c.sub ? `(${c.sub})` : '')).join(', ')))))));
+    }
+    const hs = [...SQL8.meta(db).hist]; if (hs.length) box.append(h('p', { class: 'small2' }, 'Histogrami: ' + hs.join(', ')));
+    box.append(h('div', { class: 'foot' }, 'Naredbe u editoru mijenjaju tvoju kopiju baze. Provjera rješenja uvijek radi na izvornoj bazi.', h('button', { class: 'btn', id: 'resetBtn2', onclick: () => $('resetBtn').click() }, 'Vrati bazu na početno stanje')));
+  }
+
+  // ---------- pokretanje ----------
+  const startId = store.get('current', 'A1');
+  go(Math.max(0, TASKS.findIndex(t => t.id === startId)));
+  if (typeof initSqlJs !== 'function') { $('resOut').textContent = 'Biblioteka sql.js nije učitana. Provjeri internetsku vezu i osvježi stranicu.'; return; }
+  initSqlJs().then(S => {
+    SQLOBJ = S; db = freshDb(); $('runBtn').disabled = false;
+    for (const t of TASKS) if (t.fields) for (const f of t.fields) if (f.answer === 'calc') { const d = freshDb(); f.answer = SQL8.run(d, f.calc)[0].result.values[0][0]; d.close(); }
+    go(cur);
+  }).catch(e => { $('resOut').textContent = 'Baza se nije učitala: ' + e.message; });
+})();
+</script>
+</body>
+</html>

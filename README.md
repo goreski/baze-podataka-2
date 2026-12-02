@@ -2,7 +2,7 @@
 
 Interaktivne SQL vježbe uz predavanja iz kolegija **Baze podataka II** (Fakultet informatike u Puli).
 
-Svaka vježbaonica je jedna samostalna HTML stranica. Baza podataka (SQLite, biblioteka [sql.js](https://github.com/sql-js/sql.js)) radi u pregledniku studenta, pa nije potreban nikakav poslužitelj. Vježbaonice 04 i 06 uz to sadrže mali interpretator MySQL pohranjenih rutina (funkcije, procedure, kursori, rukovatelji, SIGNAL), a vježbaonica 06 i trigera (BEFORE/AFTER, NEW/OLD), INSERT IGNORE, ON DUPLICATE KEY UPDATE, REPLACE te korisnika, uloga i privilegija (GRANT, REVOKE, SHOW GRANTS), pa se sve piše sintaksom sa slajdova. Vježbaonica 07 (fizička pohrana) nema SQL zadataka osim upita nad katalogom: odgovori se upisuju u polja, a laboratorij simulira RAID 5, datoteke zapisa, blok sa zaglavljem i buffer. Vježbaonica 08 emulira MySQL indekse (CREATE INDEX s prefiksom, ALTER TABLE … ADD/DROP INDEX, SHOW INDEX) i naredbu EXPLAIN pojednostavljenim modelom troška.
+Svaka vježbaonica je jedna samostalna HTML stranica. Baza podataka (SQLite, biblioteka [sql.js](https://github.com/sql-js/sql.js)) radi u pregledniku studenta, pa nije potreban nikakav poslužitelj. Vježbaonice 04 i 06 uz to sadrže mali interpretator MySQL pohranjenih rutina (funkcije, procedure, kursori, rukovatelji, SIGNAL), a vježbaonica 06 i trigera (BEFORE/AFTER, NEW/OLD), INSERT IGNORE, ON DUPLICATE KEY UPDATE, REPLACE te korisnika, uloga i privilegija (GRANT, REVOKE, SHOW GRANTS), pa se sve piše sintaksom sa slajdova. Vježbaonica 07 (fizička pohrana) nema SQL zadataka osim upita nad katalogom: odgovori se upisuju u polja, a laboratorij simulira RAID 5, datoteke zapisa, blok sa zaglavljem i buffer. Vježbaonica 08 emulira MySQL indekse (CREATE INDEX s prefiksom, ALTER TABLE … ADD/DROP INDEX, SHOW INDEX) i naredbu EXPLAIN pojednostavljenim modelom troška. Vježbaonica 09 tome dodaje EXPLAIN FORMAT=TREE (ugniježđena petlja, hash join), ANALYZE TABLE i histograme stupaca te laboratorij s troškovima algoritama spajanja i simulacijom vanjskog sortiranja.
 
 ## Vježbaonice
 
@@ -16,6 +16,7 @@ Svaka vježbaonica je jedna samostalna HTML stranica. Baza podataka (SQLite, bib
 | 06 | [Napredni SQL DDL](06-napredni-sql-ddl/) · [asistent](https://notebook.google.com/notebook/4fee5d0d-34fb-42b9-b96b-8a9e04ad0c53) | 25 |
 | 07 | [Sustavi fizičke pohrane](07-fizicka-pohrana/) · [asistent](https://notebook.google.com/notebook/d949cdca-497c-410b-bc50-f1e7f4e70b11) | 30 |
 | 08 | [Performanse baze podataka i indeksi](08-performanse-indeksi/) · [asistent](https://notebook.google.com/notebook/7c32235c-ac02-425a-91eb-5a0e109a5e3f) | 24 |
+| 09 | [Evaluacija SQL upita](09-evaluacija-upita/) | 24 |
 
 ## Struktura
 
@@ -37,6 +38,8 @@ index.html                 početna stranica s popisom vježbaonica
   index.html             zadaci s provjerom, laboratorij (RAID, zapisi, buffer) i katalog
 08-performanse-indeksi/
   index.html             indeksi, EXPLAIN (pojednostavljeni MySQL optimizator), laboratorij B+ stabla
+09-evaluacija-upita/
+  index.html             troškovi selekcije, sortiranja i spajanja, EXPLAIN FORMAT=TREE, ANALYZE TABLE i histogrami
 .nojekyll                  GitHub Pages poslužuje datoteke bez obrade
 ```
 
