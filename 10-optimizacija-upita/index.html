@@ -682,7 +682,7 @@ const SQL8 = (() => {
         const klen = ix.cols.slice(0, nUsed).reduce((s, c) => s + keyLen(r.cols.find(x => lc(x.name) === lc(c.name)), c.sub), 0);
         const cov = covers(r, ix);
         const rest = local.filter(c => !usedConds.includes(c));
-        cands.push({ ix, type, rows, klen, ref: range ? null : refs.join(','), disp, cov, used: usedConds, rest, isJoin, cost: type === 'const' ? 0 : rows * (cov ? 0.2 : 1) });
+        cands.push({ ix, type, rows, klen, ref: range ? null : refs.join(','), disp, cov, used: usedConds, rest, isJoin, eqJ: eq.filter(e => e.join).map(e => e.join), cost: type === 'const' ? 0 : rows * (cov ? 0.2 : 1) });
       }
       const filteredOf = (rest, base) => {
         let f = 1;
@@ -707,8 +707,10 @@ const SQL8 = (() => {
         const icp = !best.ix.primary && !best.cov;
         if (best.rest.length) extra.push(icp && (best.type === 'range' || best.type === 'ref') && best.rest.every(c => best.ix.cols.some(x => lc(x.name) === lc(c.cname))) ? 'Using index condition' : 'Using where');
         else if (best.type === 'range') extra.push(icp ? 'Using index condition' : 'Using where');
+        const uj = joins.filter(j => !best.eqJ.includes(j)).map(j => `${r.alias}.${j.col} = ${j.other.r.alias}.${j.other.col}`);
+        if (uj.length && !extra.includes('Using where')) extra.unshift('Using where');
         if (best.cov) extra.push('Using index');
-        return { type: best.type, possible, key: best.ix.name, key_len: best.klen, ref: best.ref, rows: best.rows, filtered: best.rest.length ? filteredOf(best.rest, best.rows) : 100, extra, ix: best.ix, used: best.used, disp: best.disp };
+        return { uj, type: best.type, possible, key: best.ix.name, key_len: best.klen, ref: best.ref, rows: best.rows, filtered: best.rest.length ? filteredOf(best.rest, best.rows) : 100, extra, ix: best.ix, used: best.used, disp: best.disp };
       }
       // bez korisnog uvjeta: pokrivajući indeks → index (puni prolaz indeksom)
       const extra = []; const hasWhere = local.length > 0 || joins.length > 0;
@@ -768,7 +770,8 @@ const SQL8 = (() => {
         else if (a.type === 'eq_ref') line = `Single-row ${cov ? 'covering ' : ''}index lookup on ${on} using ${a.key} (${refTxt()})`;
         else line = `${cov ? 'Covering index' : 'Index'} lookup on ${on} using ${a.key} (${refTxt()})`;
         let node = { t: `${line}  (rows=${a.rows})`, k: [] };
-        if (rest.length && a.type !== 'const') node = { t: `Filter: ${rest.map(c => '(' + A(c.text) + ')').join(' and ')}  (rows=${Math.max(1, Math.round(a.rows * a.filtered / 100))})`, k: [node] };
+        const ftxt = [...rest.map(c => A(c.text)), ...(a.uj || [])];
+        if (ftxt.length && a.type !== 'const') node = { t: `Filter: ${ftxt.map(c => '(' + c + ')').join(' and ')}  (rows=${Math.max(1, Math.round(a.rows * a.filtered / 100))})`, k: [node] };
         return node;
       };
       const P0 = bestPlan.plan; let root = leaf(P0[0]); let est = Math.max(1, P0[0].a.rows * P0[0].a.filtered / 100);
@@ -1238,11 +1241,11 @@ INSERT INTO predaje VALUES ${pre.join(',\n')};
 // Zadaci za vježbaonicu 10 (Optimizacija SQL upita). Slajdovi prema ispravljenoj prezentaciji.
 // Pravila ekvivalencije i procjene veličine prema DSC, 6. izdanje, poglavlje 13.
 const SECTIONS = [
-  { id: 'A', title: 'Materijalizacija i pipeline', slides: '7–9', lab: 'stablo' },
-  { id: 'B', title: 'Ekvivalentni izrazi', slides: '14–28', lab: 'stablo' },
-  { id: 'C', title: 'Redoslijed spajanja', slides: '29–30, 40–41', lab: 'redoslijed' },
-  { id: 'D', title: 'Procjena troška i veličine', slides: '34–37', lab: 'procjena' },
-  { id: 'E', title: 'Odabir plana u MySQL-u', slides: '38–42', lab: 'plan' },
+  { id: 'A', title: 'Materijalizacija i pipeline', slides: '7–10', lab: 'stablo' },
+  { id: 'B', title: 'Ekvivalentni izrazi', slides: '15–32', lab: 'stablo' },
+  { id: 'C', title: 'Redoslijed spajanja', slides: '30–31, 45–47, 49–50', lab: 'redoslijed' },
+  { id: 'D', title: 'Procjena troška i veličine', slides: '36–42', lab: 'procjena' },
+  { id: 'E', title: 'Odabir plana u MySQL-u', slides: '43–50', lab: 'plan' },
 ];
 
 const PRAVILA = ['1 (rastavljanje selekcije)', '2 (komutativnost selekcije)', '3 (niz projekcija)', '4 (selekcija i Kartezijev produkt)', '5 (komutativnost spoja)', '6a (asocijativnost spoja)', '7a (selekcija kroz spoj)', '8a (projekcija kroz spoj)', '9 (komutativnost unije i presjeka)', '11 (selekcija kroz skupovne operacije)'];
@@ -1264,15 +1267,15 @@ const TASKS = [
     explain: 'Materijalizacija zapisuje rezultat svake unutarnje operacije: rezultat selekcije i rezultat spoja (2 privremene tablice), a projekcija daje konačni rezultat. Kod pipelinea se svaka n-torka odmah prosljeđuje sljedećoj operaciji, pa privremenih tablica nema (slajdovi 7–8).',
     hints: ['Unutarnji čvorovi stabla su σ i ⋈; Π je korijen.', 'Brojeve redova možeš dobiti upitom COUNT(*) u editoru ili očitati iz laboratorija.'] },
 
-  { id: 'A2', s: 'A', slide: 8, star: true, type: 'multi', title: 'Što blokira pipeline?',
+  { id: 'A2', s: 'A', slide: 9, star: true, type: 'multi', title: 'Što blokira pipeline?',
     text: 'Pipeline radi samo ako operacija može proslijediti n-torku prije nego što je pročitala cijeli ulaz. Koje operacije to mogu?',
     options: ['selekcija', 'projekcija (bez uklanjanja duplikata)', 'ugniježđena petlja (prosljeđuje parove za svaku vanjsku n-torku)', 'sortiranje', 'izgradnja hash tablice u hash joinu', 'GROUP BY s agregacijom (COUNT, SUM)'],
     answer: [0, 1, 2],
     explain: 'Selekcija, projekcija i ugniježđena petlja obrađuju n-torku po n-torku. Sortiranje ne može vratiti prvu n-torku dok ne vidi sve, hash join mora prvo izgraditi hash tablicu od cijele jedne strane, a agregacija zna rezultat grupe tek na kraju. To su blokirajuće operacije (DSC 12.7.2); MySQL ih u EXPLAIN-u prikazuje kao Using filesort, Using join buffer ili Using temporary.',
     hints: ['Može li sortiranje vratiti najmanju vrijednost prije nego što je pročitalo sve?'] },
 
-  { id: 'A3', s: 'A', slide: 9, type: 'fields', title: 'Tko što radi?',
-    text: 'Slajd 9 prikazuje korake obrade upita. Za svaku zadaću odaberi dio sustava koji je obavlja.',
+  { id: 'A3', s: 'A', slide: 10, type: 'fields', title: 'Tko što radi?',
+    text: 'Slajd 10 prikazuje korake obrade upita. Za svaku zadaću odaberi dio sustava koji je obavlja.',
     fields: [
       { label: 'pretvara SQL u izraz relacijske algebre', type: 'choice', options: KOMP, answer: 0 },
       { label: 'bira plan izvršavanja s najmanjim procijenjenim troškom', type: 'choice', options: KOMP, answer: 1 },
@@ -1280,11 +1283,11 @@ const TASKS = [
       { label: 'čuva broj n-torki, broj blokova i broj različitih vrijednosti', type: 'choice', options: KOMP, answer: 3 },
     ],
     explain: 'Parser provjerava sintaksu i prevodi upit, optimizator generira ekvivalentne planove i uz statistiku iz kataloga bira najjeftiniji, a izvršni sustav izvodi plan. U MySQL-u je statistika u INFORMATION_SCHEMA (npr. STATISTICS, TABLES) i osvježava se naredbom ANALYZE TABLE.',
-    hints: ['Strelica „statistics about data” na slajdu 9 vodi do jednog dijela sustava.'] },
+    hints: ['Strelica „statistics about data” na slajdu 10 vodi do jednog dijela sustava.'] },
 
   // B — ekvivalentni izrazi
-  { id: 'B1', s: 'B', slide: 18, star: true, type: 'fields', title: 'Koje je to pravilo?',
-    text: 'Za svaku ekvivalenciju odaberi pravilo sa slajdova 18–23 (DSC 13.2.1). θ su uvjeti, E izrazi.',
+  { id: 'B1', s: 'B', slide: 19, star: true, type: 'fields', title: 'Koje je to pravilo?',
+    text: 'Za svaku ekvivalenciju odaberi pravilo sa slajdova 19–24 (DSC 13.2.1). θ su uvjeti, E izrazi.',
     fields: [
       { label: 'σ[θ1 ∧ θ2](E) = σ[θ1](σ[θ2](E))', type: 'choice', options: PRAVILA, answer: 0 },
       { label: 'σ[θ](E1 × E2) = E1 ⋈θ E2', type: 'choice', options: PRAVILA, answer: 3 },
@@ -1292,18 +1295,18 @@ const TASKS = [
       { label: 'σ[θ0](E1 ⋈θ E2) = σ[θ0](E1) ⋈θ E2, θ0 koristi samo atribute iz E1', type: 'choice', options: PRAVILA, answer: 6 },
       { label: 'E1 ⋈θ E2 = E2 ⋈θ E1', type: 'choice', options: PRAVILA, answer: 4 },
     ],
-    explain: 'Pravilo 1 rastavlja konjunkciju u niz selekcija, a pravilo 7a zatim spušta selekciju prema tablici na koju se odnosi. Pravilo 4 pretvara selekciju nad Kartezijevim produktom u spoj; 5 i 6a mijenjaju redoslijed spajanja. Tim se pravilima izraz sa slajda 14 pretvara u izraz sa slajda 15.',
+    explain: 'Pravilo 1 rastavlja konjunkciju u niz selekcija, a pravilo 7a zatim spušta selekciju prema tablici na koju se odnosi. Pravilo 4 pretvara selekciju nad Kartezijevim produktom u spoj; 5 i 6a mijenjaju redoslijed spajanja. Tim se pravilima izraz sa slajda 15 pretvara u izraz sa slajda 16.',
     hints: ['Pravila 5 i 6 odnose se na spoj, 1 i 2 samo na selekciju.'] },
 
-  { id: 'B2', s: 'B', slide: 23, star: true, type: 'multi', title: 'Vrijedi li ekvivalencija?',
+  { id: 'B2', s: 'B', slide: 24, star: true, type: 'multi', title: 'Vrijedi li ekvivalencija?',
     text: 'Koje su ekvivalencije točne za svake relacije E1 i E2 s istom shemom (DSC 13.2.1)?',
     options: ['σ[θ](E1 − E2) = σ[θ](E1) − E2', 'σ[θ](E1 ∪ E2) = σ[θ](E1) ∪ E2', 'E1 − E2 = E2 − E1', 'Π[L](E1 ∪ E2) = Π[L](E1) ∪ Π[L](E2)', 'E1 ∩ E2 = E2 ∩ E1', 'σ[θ](E1 ∩ E2) = σ[θ](E1) ∩ E2'],
     answer: [0, 3, 4, 5],
-    explain: 'Selekcija se kod razlike i presjeka smije primijeniti samo na lijevu stranu (pravilo 11), ali kod unije ne: σ(E1) ∪ E2 bi zadržao sve n-torke iz E2. Razlika nije komutativna (slajd 22), presjek jest (pravilo 9). Projekcija se distribuira preko unije (pravilo 12).',
+    explain: 'Selekcija se kod razlike i presjeka smije primijeniti samo na lijevu stranu (pravilo 11), ali kod unije ne: σ(E1) ∪ E2 bi zadržao sve n-torke iz E2. Razlika nije komutativna (slajd 23), presjek jest (pravilo 9). Projekcija se distribuira preko unije (pravilo 12).',
     hints: ['Za uniju zamisli n-torku iz E2 koja ne zadovoljava θ.'] },
 
-  { id: 'B3', s: 'B', slide: 15, star: true, type: 'fields', title: 'Koliko je velik međurezultat?',
-    text: 'Usporedi inicijalni i transformirani izraz sa slajdova 14–15 za upit „nastavnici Medicine i nazivi kolegija koje predaju”. Redove izračunaj upitima u editoru ili ih očitaj u laboratoriju (plan „Medicina”).',
+  { id: 'B3', s: 'B', slide: 16, star: true, type: 'fields', title: 'Koliko je velik međurezultat?',
+    text: 'Usporedi inicijalni i transformirani izraz sa slajdova 15–16 za upit „nastavnici Medicine i nazivi kolegija koje predaju”. Redove izračunaj upitima u editoru ili ih očitaj u laboratoriju (plan „Medicina”).',
     fields: [
       { label: 'inicijalni izraz: n-torki u nastavnik ⋈ predaje ⋈ Π[kolegij_ID, naziv](kolegij) prije selekcije', type: 'num', answer: 'calc', calc: 'SELECT COUNT(*) FROM nastavnik n JOIN predaje p ON p.nastavnik_ID = n.nastavnik_ID JOIN kolegij k ON k.kolegij_ID = p.kolegij_ID', tol: 0, unit: '' },
       { label: "transformirani izraz: n-torki u σ[fakultet = 'Medicina'](nastavnik)", type: 'num', answer: 'calc', calc: "SELECT COUNT(*) FROM nastavnik WHERE fakultet = 'Medicina'", tol: 0, unit: '' },
@@ -1312,14 +1315,14 @@ const TASKS = [
     explain: 'Inicijalni izraz najprije spaja sve predaje sa svim nastavnicima i kolegijima (svaki red tablice predaje daje jednu n-torku), a tek onda odbacuje sve osim Medicine. Transformirani izraz (pravilo 7a) spaja samo 30 nastavnika Medicine, pa je međurezultat nekoliko puta manji, a rezultat isti.',
     hints: ["SELECT COUNT(*) FROM nastavnik WHERE fakultet = 'Medicina';", 'Spoj po stranim ključevima ima onoliko n-torki koliko ima redova u tablici predaje.'] },
 
-  { id: 'B4', s: 'B', slide: 25, star: true, type: 'sql', title: 'Upit sa slajda 25 u SQL-u',
+  { id: 'B4', s: 'B', slide: 26, star: true, type: 'sql', title: 'Upit sa slajda 26 u SQL-u',
     text: 'Napiši SQL upit koji vraća imena nastavnika Medicine koji su predavali 2018. godine i nazive kolegija koje su te godine predavali (stupci ime, naziv).',
     sol: "SELECT n.ime, k.naziv\nFROM nastavnik n\n  JOIN predaje p ON p.nastavnik_ID = n.nastavnik_ID\n  JOIN kolegij k ON k.kolegij_ID = p.kolegij_ID\nWHERE n.fakultet = 'Medicina'\n  AND p.godina = 2018;",
     expectSql: "SELECT n.ime, k.naziv FROM nastavnik n JOIN predaje p ON p.nastavnik_ID = n.nastavnik_ID JOIN kolegij k ON k.kolegij_ID = p.kolegij_ID WHERE n.fakultet = 'Medicina' AND p.godina = 2018;",
-    explain: 'SQL je deklarativan: upit opisuje rezultat, a redoslijed selekcija i spajanja bira optimizator. Ne treba pisati NATURAL JOIN: tablice nastavnik i kolegij obje imaju stupac fakultet, pa bi prirodni spoj usporedio i njega (slajd 14). Usporedi plan u EXPLAIN-u (zadatak B5).',
+    explain: 'SQL je deklarativan: upit opisuje rezultat, a redoslijed selekcija i spajanja bira optimizator. Ne treba pisati NATURAL JOIN: tablice nastavnik i kolegij obje imaju stupac fakultet, pa bi prirodni spoj usporedio i njega (slajd 15). Usporedi plan u EXPLAIN-u (zadatak B5).',
     hints: ['Trebaju ti sve tri tablice: nastavnik, predaje i kolegij.', 'Uvjet na godinu odnosi se na tablicu predaje.'] },
 
-  { id: 'B5', s: 'B', slide: 26, type: 'fields', sandbox: true, title: 'Optimizator primjenjuje pravila',
+  { id: 'B5', s: 'B', slide: 32, type: 'fields', sandbox: true, title: 'Optimizator primjenjuje pravila',
     text: "Izvrši EXPLAIN za upit iz B4, a zatim za isti upit u kojem su uvjeti n.fakultet = 'Medicina' i p.godina = 2018 premješteni iz WHERE u ON prvog spoja.",
     fields: [
       { label: 'jesu li planovi isti?', type: 'choice', options: ['da', 'ne'], answer: 0 },
@@ -1331,8 +1334,8 @@ const TASKS = [
     hints: ['Stupac table u prvom retku plana je vanjska tablica.'] },
 
   // C — redoslijed spajanja
-  { id: 'C1', s: 'C', slide: 40, star: true, type: 'fields', title: 'Koliko poredaka spajanja?',
-    text: 'Broj različitih poredaka spajanja n relacija je (2(n − 1))! / (n − 1)! (slajd 40). Ako se gledaju samo lijevo-duboka stabla (svaki spoj ima baznu relaciju na desnoj strani), broj poredaka je n!.',
+  { id: 'C1', s: 'C', slide: 45, star: true, type: 'fields', title: 'Koliko poredaka spajanja?',
+    text: 'Broj različitih poredaka spajanja n relacija je (2(n − 1))! / (n − 1)! (slajd 45). Ako se gledaju samo lijevo-duboka stabla (svaki spoj ima baznu relaciju na desnoj strani), broj poredaka je n! (slajd 47).',
     fields: [
       { label: 'svi poretci, n = 4', type: 'num', answer: 120, tol: 0, unit: '' },
       { label: 'svi poretci, n = 5', type: 'num', answer: 1680, tol: 0, unit: '' },
@@ -1341,8 +1344,8 @@ const TASKS = [
     explain: 'n = 4: 6! / 3! = 720 / 6 = 120; n = 5: 8! / 4! = 40.320 / 24 = 1680. Lijevo-dubokih stabala ima 5! = 120, pa ih optimizatori (i MySQL) često jedina razmatraju: lakše se procjenjuju i dobro se slažu s pipelineom (DSC 13.4.1).',
     hints: ['Za n = 4: (2 · 3)! / 3!', 'Laboratorij računa sve tri vrijednosti za odabrani n.'] },
 
-  { id: 'C2', s: 'C', slide: 41, star: true, type: 'fields', title: 'Dinamičko programiranje',
-    text: 'Na slajdu 41 za (r1 ⋈ r2 ⋈ r3) ⋈ r4 ⋈ r5 bez pohranjivanja treba 12 · 12 = 144 kombinacije, a s pohranjivanjem 12 + 12 = 24. Izračunaj isto za (r1 ⋈ r2 ⋈ r3 ⋈ r4) ⋈ r5: rezultat prve zagrade tretira se kao jedna relacija.',
+  { id: 'C2', s: 'C', slide: 46, star: true, type: 'fields', title: 'Dinamičko programiranje',
+    text: 'Na slajdu 46 za (r1 ⋈ r2 ⋈ r3) ⋈ r4 ⋈ r5 bez pohranjivanja treba 12 · 12 = 144 kombinacije, a s pohranjivanjem 12 + 12 = 24. Izračunaj isto za (r1 ⋈ r2 ⋈ r3 ⋈ r4) ⋈ r5: rezultat prve zagrade tretira se kao jedna relacija.',
     fields: [
       { label: 'poredaka za r1 ⋈ r2 ⋈ r3 ⋈ r4', type: 'num', answer: 120, tol: 0, unit: '' },
       { label: 'poredaka za spoj tog rezultata s r5', type: 'num', answer: 2, tol: 0, unit: '' },
@@ -1352,28 +1355,28 @@ const TASKS = [
     explain: 'Unutarnja zagrada ima 4 relacije: (2 · 3)! / 3! = 120 poredaka. Njezin rezultat i r5 su dvije relacije: 2! / 1! = 2 poretka. Bez pohranjivanja svaki od 120 poredaka kombinira se s oba: 240. Dinamičko programiranje najbolji poredak unutarnje zagrade izračuna jednom i zapamti ga, pa je dovoljno 120 + 2 = 122 (DSC 13.4.1).',
     hints: ['Na slajdu: 12 poredaka za tri relacije i još 12 za tri „relacije” (rezultat, r4, r5).'] },
 
-  { id: 'C3', s: 'C', slide: 30, star: true, type: 'fields', sandbox: true, title: 'Kartezijev produkt',
-    text: 'Slajd 30: nastavnik i kolegij (nakon projekcije na kolegij_ID i naziv) nemaju zajednički stupac, pa je njihov spoj Kartezijev produkt. Izračunaj veličine međurezultata upitima u editoru.',
+  { id: 'C3', s: 'C', slide: 50, star: true, type: 'fields', sandbox: true, title: 'Kartezijev produkt',
+    text: 'Slajd 31: nastavnik i kolegij (nakon projekcije na kolegij_ID i naziv) nemaju zajednički stupac, pa je njihov spoj Kartezijev produkt. Izračunaj veličine međurezultata upitima u editoru.',
     fields: [
       { label: 'n-torki u nastavnik × kolegij', type: 'num', answer: 'calc', calc: 'SELECT COUNT(*) FROM nastavnik, kolegij', tol: 0, unit: '' },
       { label: 'n-torki u nastavnik ⋈ predaje', type: 'num', answer: 'calc', calc: 'SELECT COUNT(*) FROM nastavnik n JOIN predaje p ON p.nastavnik_ID = n.nastavnik_ID', tol: 0, unit: '' },
       { label: 'Extra za k u EXPLAIN SELECT STRAIGHT_JOIN * FROM nastavnik n, kolegij k, predaje p WHERE p.nastavnik_ID = n.nastavnik_ID AND p.kolegij_ID = k.kolegij_ID;', type: 'choice', options: EXTRA10, answer: 3 },
     ],
-    explain: 'Kartezijev produkt 200 nastavnika i 90 kolegija ima 18.000 n-torki, a spoj nastavnik ⋈ predaje samo onoliko koliko ima predaja. STRAIGHT_JOIN prisiljava MySQL na redoslijed iz upita, pa se n i k spajaju bez uvjeta (hash join, u FORMAT=TREE „Inner hash join (no condition)”). Bez STRAIGHT_JOIN optimizator sam bira redoslijed koji izbjegava produkt.',
+    explain: 'Kartezijev produkt 200 nastavnika i 90 kolegija ima 18.000 n-torki, a spoj nastavnik ⋈ predaje samo onoliko koliko ima predaja. STRAIGHT_JOIN (slajd 50) prisiljava MySQL na redoslijed iz upita, pa se n i k spajaju bez uvjeta (hash join, u FORMAT=TREE „Inner hash join (no condition)”). Bez STRAIGHT_JOIN optimizator sam bira redoslijed koji izbjegava produkt.',
     hints: ['SELECT COUNT(*) FROM nastavnik, kolegij;', 'Usporedi plan sa STRAIGHT_JOIN i bez njega.'] },
 
-  { id: 'C4', s: 'C', slide: 29, type: 'fields', sandbox: true, title: 'Redoslijed u planu',
+  { id: 'C4', s: 'C', slide: 49, type: 'fields', sandbox: true, title: 'Redoslijed u planu',
     text: "Izvrši EXPLAIN FORMAT=TREE za upit iz B4 (Medicina, 2018).",
     fields: [
       { label: 'koliko čvorova Nested loop inner join ima stablo?', type: 'num', answer: 2, tol: 0, unit: '' },
       { label: 'najdublji (prvi) pristup tablici je', type: 'choice', options: ['Index lookup on n using fakultet', 'Table scan on p', 'Single-row index lookup on k using PRIMARY', 'Table scan on k'], answer: 0 },
       { label: 'oblik stabla', type: 'choice', options: ['lijevo-duboko (left-deep)', 'grmoliko (bushy)'], answer: 0 },
     ],
-    explain: 'MySQL gradi lijevo-duboka stabla: vanjska strana je rezultat dosadašnjih spojeva, a unutarnja jedna tablica. Prvo se biraju nastavnici Medicine (najrestriktivnija selekcija, slajd 42), zatim se za svakog traže predaje i za svaku predaju kolegij. Dvije petlje za tri tablice.',
+    explain: 'MySQL gradi lijevo-duboka stabla: vanjska strana je rezultat dosadašnjih spojeva, a unutarnja jedna tablica. Prvo se biraju nastavnici Medicine (najrestriktivnija selekcija, slajd 48), zatim se za svakog traže predaje i za svaku predaju kolegij. Dvije petlje za tri tablice.',
     hints: ['U FORMAT=TREE prvo se izvodi najdublji lijevi čvor.'] },
 
   // D — procjena troška i veličine
-  { id: 'D1', s: 'D', slide: 35, star: true, type: 'fields', sandbox: true, title: 'Statistika iz kataloga',
+  { id: 'D1', s: 'D', slide: 41, star: true, type: 'fields', sandbox: true, title: 'Statistika iz kataloga',
     text: 'Procjena veličine selekcije σ[A = v](r) bez histograma je n_r / V(A, r), gdje je V(A, r) broj različitih vrijednosti atributa A (DSC 13.3.2). Izračunaj je za σ[fakultet = \'Medicina\'](nastavnik) upitima u editoru.',
     fields: [
       { label: 'n_r (broj n-torki tablice nastavnik)', type: 'num', answer: 'calc', calc: 'SELECT COUNT(*) FROM nastavnik', tol: 0, unit: '' },
@@ -1381,10 +1384,10 @@ const TASKS = [
       { label: 'procjena n_r / V (zaokruženo na cijeli broj)', type: 'num', answer: 'calc', calc: 'SELECT ROUND(1.0 * COUNT(*) / COUNT(DISTINCT fakultet)) FROM nastavnik', tol: 0.5, unit: '' },
       { label: 'stvarni broj nastavnika Medicine', type: 'num', answer: 'calc', calc: "SELECT COUNT(*) FROM nastavnik WHERE fakultet = 'Medicina'", tol: 0, unit: '' },
     ],
-    explain: 'Procjena pretpostavlja da su vrijednosti ravnomjerno raspoređene: 200 / 6 ≈ 33, a stvarno ih je 30. Za Filozofiju ili Glazbu odstupanje je veće, što pokazuje laboratorij. Zato sustavi čuvaju histograme (slajd 36). MySQL za stupac s indeksom pita sam indeks (u EXPLAIN-u rows = 30).',
+    explain: 'Procjena pretpostavlja da su vrijednosti ravnomjerno raspoređene: 200 / 6 ≈ 33, a stvarno ih je 30. Za Filozofiju ili Glazbu odstupanje je veće, što pokazuje laboratorij. Zato sustavi čuvaju histograme (slajd 38). MySQL za stupac s indeksom pita sam indeks (u EXPLAIN-u rows = 30).',
     hints: ['SELECT COUNT(*), COUNT(DISTINCT fakultet) FROM nastavnik;'] },
 
-  { id: 'D2', s: 'D', slide: 37, star: true, type: 'fields', title: 'Procjena selekcije',
+  { id: 'D2', s: 'D', slide: 41, star: true, type: 'fields', title: 'Procjena selekcije',
     text: 'Relacija r ima n_r = 10.000 n-torki. Atribut A ima V(A, r) = 50 različitih vrijednosti, a atribut B je između min = 0 i max = 1000. Procijeni broj n-torki (DSC 13.3.2).',
     fields: [
       { label: 'σ[A = 7](r): n_r / V(A, r)', type: 'num', answer: 200, tol: 0, unit: '' },
@@ -1395,17 +1398,17 @@ const TASKS = [
     explain: 's1 = 10.000 / 50 = 200, s2 = 10.000 · 250 / 1000 = 2500. Konjunkcija pretpostavlja nezavisne uvjete: 10.000 · 0,02 · 0,25 = 50. Disjunkcija: 10.000 · (1 − 0,98 · 0,75) = 10.000 · 0,265 = 2650. Ako su uvjeti povezani (npr. grad i poštanski broj), procjena za konjunkciju može biti jako kriva.',
     hints: ['Selektivnost uvjeta je s / n_r.', '1 − 0,98 · 0,75 = ?'] },
 
-  { id: 'D3', s: 'D', slide: 37, star: true, type: 'fields', title: 'Procjena veličine spoja',
+  { id: 'D3', s: 'D', slide: 42, star: true, type: 'fields', title: 'Procjena veličine spoja',
     text: 'Primjer iz DSC 13.3.3: student ima n = 5000 n-torki, takes n = 10.000. ID je ključ relacije student i strani ključ u takes; V(ID, takes) = 2500, V(ID, student) = 5000.',
     fields: [
       { label: 'student × takes (Kartezijev produkt)', type: 'num', answer: 50000000, tol: 0, unit: '' },
       { label: 'student ⋈ takes, ID je strani ključ u takes', type: 'num', answer: 10000, tol: 0, unit: '' },
       { label: 'bez znanja o ključu: min(n_r · n_s / V(ID, s), n_r · n_s / V(ID, r))', type: 'num', answer: 10000, tol: 0, unit: '' },
     ],
-    explain: 'Produkt ima 5000 · 10.000 = 50.000.000 n-torki. Ako je zajednički atribut strani ključ u takes koji pokazuje na student, svaka n-torka iz takes spaja se s točno jednom iz student: 10.000. Opća formula daje min(5000 · 10.000 / 2500, 5000 · 10.000 / 5000) = min(20.000, 10.000) = 10.000 (slajd 37: veličina spoja ovisi o presjeku shema).',
+    explain: 'Produkt ima 5000 · 10.000 = 50.000.000 n-torki. Ako je zajednički atribut strani ključ u takes koji pokazuje na student, svaka n-torka iz takes spaja se s točno jednom iz student: 10.000. Opća formula daje min(5000 · 10.000 / 2500, 5000 · 10.000 / 5000) = min(20.000, 10.000) = 10.000 (slajd 40: veličina spoja ovisi o presjeku shema).',
     hints: ['Koliko studenata odgovara jednoj n-torki iz takes?'] },
 
-  { id: 'D4', s: 'D', slide: 35, type: 'fields', sandbox: true, title: 'Katalog u MySQL-u',
+  { id: 'D4', s: 'D', slide: 39, type: 'fields', sandbox: true, title: 'Katalog u MySQL-u',
     text: "Izvrši SHOW INDEX FROM predaje; i SELECT TABLE_ROWS FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'predaje';",
     fields: [
       { label: 'TABLE_ROWS za predaje', type: 'num', answer: 'calc', calc: 'SELECT COUNT(*) FROM predaje', tol: 0, unit: '' },
@@ -1416,8 +1419,8 @@ const TASKS = [
     hints: ['Cardinality je stupac u ispisu SHOW INDEX.'] },
 
   // E — odabir plana
-  { id: 'E1', s: 'E', slide: 39, star: true, type: 'fields', title: 'Interakcija tehnika evaluacije',
-    text: 'Slajd 39: najbolji algoritam za pojedinu operaciju ne znači i najbolji plan. Odaberi što najbolje odgovara situaciji.',
+  { id: 'E1', s: 'E', slide: 44, star: true, type: 'fields', title: 'Interakcija tehnika evaluacije',
+    text: 'Slajd 44: najbolji algoritam za pojedinu operaciju ne znači i najbolji plan. Odaberi što najbolje odgovara situaciji.',
     fields: [
       { label: 'rezultat spoja mora biti sortiran po stupcu spoja (ORDER BY)', type: 'choice', options: ALG10, answer: 1 },
       { label: 'rezultat spoja odmah ide u sljedeći spoj, bez privremene tablice', type: 'choice', options: ALG10, answer: 0 },
@@ -1427,21 +1430,21 @@ const TASKS = [
     explain: 'Merge join je skuplji od hash joina ako tablice treba sortirati, ali rezultat je već sortiran pa naknadni ORDER BY ne treba filesort. Ugniježđena petlja prosljeđuje n-torke odmah (pipeline). Za 15 tablica postoji oko 10^15 poredaka, pa optimizator koristi heuristike; MySQL ograničava dubinu pretrage varijablom optimizer_search_depth.',
     hints: ['Koji algoritam daje sortirani izlaz kao nusproizvod?'] },
 
-  { id: 'E2', s: 'E', slide: 42, star: true, type: 'multi', title: 'Heuristike',
-    text: 'Koja su pravila heurističke optimizacije sa slajda 42?',
+  { id: 'E2', s: 'E', slide: 48, star: true, type: 'multi', title: 'Heuristike',
+    text: 'Koja su pravila heurističke optimizacije sa slajda 48?',
     options: ['izvodi selekcije što ranije', 'izvodi projekcije što ranije', 'najprije izvodi najrestriktivnije selekcije i spojeve', 'najprije izvodi Kartezijeve produkte', 'uvijek koristi hash join', 'odgađaj selekcije do kraja upita'],
     answer: [0, 1, 2],
     explain: 'Rane selekcije smanjuju broj n-torki, rane projekcije broj atributa, a najrestriktivnije operacije prve daju najmanje međurezultate. Heuristike obično pomažu, ali ne uvijek (npr. selekcija bez indeksa nad velikom tablicom može biti skuplja od spoja koji bi je smanjio). Zato ih MySQL i PostgreSQL kombiniraju s procjenom troška.',
     hints: ['Sve tri točne heuristike smanjuju međurezultate.'] },
 
-  { id: 'E3', s: 'E', slide: 39, type: 'multi', title: 'MySQL optimizator',
+  { id: 'E3', s: 'E', slide: 49, type: 'multi', title: 'MySQL optimizator',
     text: 'Koje tvrdnje vrijede za optimizator MySQL-a 8?',
     options: ['bira plan prema procijenjenom trošku (cost-based)', 'za spojeve razmatra lijevo-duboka stabla', 'STRAIGHT_JOIN prisiljava redoslijed tablica iz upita', 'EXPLAIN prikazuje sve razmatrane planove', 'uvijek ispituje svih (2(n − 1))!/(n − 1)! poredaka', 'optimizer_search_depth ograničava iscrpnu pretragu redoslijeda'],
     answer: [0, 1, 2, 5],
     explain: 'MySQL je cost-based optimizator koji gradi lijevo-duboke planove spajanja. Za mnogo tablica ne pretražuje sve poretke, nego koristi ograničenu (pohlepnu) pretragu do dubine optimizer_search_depth. EXPLAIN prikazuje samo odabrani plan; razloge odluke pokazuje optimizer_trace.',
     hints: ['EXPLAIN vraća jedan plan.'] },
 
-  { id: 'E4', s: 'E', slide: 29, type: 'sql', title: 'Prisili redoslijed',
+  { id: 'E4', s: 'E', slide: 50, type: 'sql', title: 'Prisili redoslijed',
     text: "Napiši upit iz B4 tako da MySQL spaja tablice redom predaje, nastavnik, kolegij (koristi STRAIGHT_JOIN) i provjeri plan EXPLAIN-om. Provjera uspoređuje rezultat i redoslijed tablica u planu.",
     sol: "SELECT STRAIGHT_JOIN n.ime, k.naziv\nFROM predaje p\n  JOIN nastavnik n ON n.nastavnik_ID = p.nastavnik_ID\n  JOIN kolegij k ON k.kolegij_ID = p.kolegij_ID\nWHERE n.fakultet = 'Medicina'\n  AND p.godina = 2018;",
     expectSql: "SELECT n.ime, k.naziv FROM nastavnik n JOIN predaje p ON p.nastavnik_ID = n.nastavnik_ID JOIN kolegij k ON k.kolegij_ID = p.kolegij_ID WHERE n.fakultet = 'Medicina' AND p.godina = 2018;",
@@ -1640,7 +1643,7 @@ const TASKS = [
   const ncols = sql => { try { const st = db.prepare(sql); const n = st.getColumnNames().length; st.free(); return n; } catch (e) { return null; } };
   const noDb = b => { if (db) return false; b.append(h('p', { class: 'lab-p' }, 'Baza se još učitava…')); return true; };
 
-  // Stablo operatora s veličinama međurezultata (slajdovi 8, 15, 27)
+  // Stablo operatora s veličinama međurezultata (slajdovi 8, 16, 28)
   const J3 = 'FROM nastavnik n JOIN predaje p ON p.nastavnik_ID = n.nastavnik_ID JOIN kolegij k ON k.kolegij_ID = p.kolegij_ID';
   const T = (label, sql, kids = [], op = '') => ({ label, sql, kids, op });
   const NAS = T('nastavnik', 'SELECT * FROM nastavnik', [], 'tab'), PRE = T('predaje', 'SELECT * FROM predaje', [], 'tab'), KOL = T('kolegij', 'SELECT * FROM kolegij', [], 'tab');
@@ -1653,13 +1656,13 @@ const TASKS = [
     rov: { name: 'Slajd 8: zgrada Rovinjska', tree: T('Π ime', "SELECT DISTINCT n.ime FROM fakultet f JOIN nastavnik n ON n.fakultet = f.naziv WHERE f.zgrada = 'Rovinjska'", [
       T('⋈ naziv=fakultet', "SELECT f.*, n.* FROM fakultet f JOIN nastavnik n ON n.fakultet = f.naziv WHERE f.zgrada = 'Rovinjska'", [
         T("σ zgrada='Rovinjska'", "SELECT * FROM fakultet WHERE zgrada = 'Rovinjska'", [T('fakultet', 'SELECT * FROM fakultet', [], 'tab')]), NAS])]) },
-    med0: { name: 'Slajd 14: Medicina, inicijalni izraz', tree: T('Π ime, naziv', `SELECT DISTINCT n.ime, k.naziv ${J3} WHERE n.fakultet = 'Medicina'`, [
+    med0: { name: 'Slajd 15: Medicina, inicijalni izraz', tree: T('Π ime, naziv', `SELECT DISTINCT n.ime, k.naziv ${J3} WHERE n.fakultet = 'Medicina'`, [
       T("σ fakultet = 'Medicina'", `${ALLJ} WHERE n.fakultet = 'Medicina'`, [T('⋈ (nastavnik_ID)', ALLJ, [NAS, PPK])])]) },
-    med1: { name: 'Slajd 15: Medicina, transformirani izraz', tree: T('Π ime, naziv', `SELECT DISTINCT n.ime, k.naziv ${J3} WHERE n.fakultet = 'Medicina'`, [
+    med1: { name: 'Slajd 16: Medicina, transformirani izraz', tree: T('Π ime, naziv', `SELECT DISTINCT n.ime, k.naziv ${J3} WHERE n.fakultet = 'Medicina'`, [
       T('⋈ (nastavnik_ID)', `${ALLJ} WHERE n.fakultet = 'Medicina'`, [SN, PPK])]) },
-    m180: { name: 'Slajd 25: Medicina 2018, inicijalni', tree: T('Π ime, naziv', `SELECT DISTINCT n.ime, k.naziv ${J3} WHERE n.fakultet = 'Medicina' AND p.godina = 2018`, [
+    m180: { name: 'Slajd 26: Medicina 2018, inicijalni', tree: T('Π ime, naziv', `SELECT DISTINCT n.ime, k.naziv ${J3} WHERE n.fakultet = 'Medicina' AND p.godina = 2018`, [
       T("σ fakultet='Medicina' ∧ godina=2018", `${ALLJ} WHERE n.fakultet = 'Medicina' AND p.godina = 2018`, [T('⋈ (nastavnik_ID)', ALLJ, [NAS, PPK])])]) },
-    m181: { name: 'Slajd 27: Medicina 2018, transformirani', tree: T('Π ime, naziv', `SELECT DISTINCT n.ime, k.naziv ${J3} WHERE n.fakultet = 'Medicina' AND p.godina = 2018`, [
+    m181: { name: 'Slajd 28: Medicina 2018, transformirani', tree: T('Π ime, naziv', `SELECT DISTINCT n.ime, k.naziv ${J3} WHERE n.fakultet = 'Medicina' AND p.godina = 2018`, [
       T('⋈ (kolegij_ID)', `${ALLJ} WHERE n.fakultet = 'Medicina' AND p.godina = 2018`, [
         T('⋈ (nastavnik_ID)', "SELECT n.*, p.predaje_ID, p.kolegij_ID, p.semestar, p.godina FROM nastavnik n JOIN predaje p ON p.nastavnik_ID = n.nastavnik_ID WHERE n.fakultet = 'Medicina' AND p.godina = 2018", [SN, SP]), PK])]) },
   };
@@ -1688,14 +1691,14 @@ const TASKS = [
     sel.onchange = draw; mode.onchange = draw; draw();
   };
 
-  // Broj poredaka spajanja i veličine međurezultata (slajdovi 29–30, 40–41)
+  // Broj poredaka spajanja i veličine međurezultata (slajdovi 30–31, 45–46)
   let redN = 5;
   LAB.redoslijed = b => {
     const fact = n => { let r = 1n; for (let i = 2n; i <= BigInt(n); i++) r *= i; return r; };
     const fmtB = x => x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
     const nIn = h('input', { id: 'rN', type: 'number', min: 2, max: 15, value: redN });
     const out = h('table', { class: 'lt' });
-    b.append(h('p', { class: 'lab-p' }, 'Broj poredaka spajanja n relacija (slajd 40) i broj podskupova koje obrađuje dinamičko programiranje (slajd 41).'),
+    b.append(h('p', { class: 'lab-p' }, 'Broj poredaka spajanja n relacija (slajd 45), broj lijevo-dubokih stabala i broj podskupova koje obrađuje dinamičko programiranje (slajdovi 46–47).'),
       h('label', { class: 'li' }, 'broj relacija n', nIn), out);
     const calc = () => {
       const n = Math.max(2, Math.min(15, +nIn.value || 2)); redN = n; out.innerHTML = '';
@@ -1703,7 +1706,7 @@ const TASKS = [
         .map(([a, v]) => h('tr', {}, h('td', {}, a), h('td', { class: 'num' }, fmtB(v))))));
     };
     nIn.addEventListener('input', calc); calc();
-    b.append(h('h5', { class: 'lab-h' }, 'Svih 12 poredaka za tri relacije (slajd 40)'));
+    b.append(h('h5', { class: 'lab-h' }, 'Svih 12 poredaka za tri relacije (slajd 45)'));
     if (noDb(b)) return;
     const R = { N: ["σ fakultet='Medicina'(nastavnik)", "SELECT * FROM nastavnik WHERE fakultet = 'Medicina'"], P: ['σ godina=2018(predaje)', 'SELECT * FROM predaje WHERE godina = 2018'], K: ['Π kolegij_ID,naziv(kolegij)', 'SELECT DISTINCT kolegij_ID, naziv FROM kolegij'] };
     const pair = { NP: `SELECT 1 FROM nastavnik n JOIN predaje p ON p.nastavnik_ID = n.nastavnik_ID WHERE n.fakultet = 'Medicina' AND p.godina = 2018`, PK: `SELECT 1 FROM predaje p JOIN kolegij k ON k.kolegij_ID = p.kolegij_ID WHERE p.godina = 2018`, NK: `SELECT 1 FROM nastavnik n, kolegij k WHERE n.fakultet = 'Medicina'` };
@@ -1719,7 +1722,7 @@ const TASKS = [
       h('tbody', {}, rows.map(([e, s, cart]) => h('tr', { class: s === min ? 'best' : cart ? 'cart' : '' }, h('td', { class: 'mono' }, e), h('td', { class: 'num' }, fmtNum(s), cart ? h('small', {}, ' Kartezijev produkt') : null))))));
   };
 
-  // Procjena veličine selekcije (slajdovi 35–37, DSC 13.3)
+  // Procjena veličine selekcije (slajdovi 37–40, DSC 13.3)
   let procT = 'nastavnik', procC = 'fakultet', procOp = '=', procV = 'Medicina';
   LAB.procjena = b => {
     b.append(h('p', { class: 'lab-p' }, 'Procjena broja n-torki selekcije iz statistike (n_r, V(A, r), min, max) uz pretpostavku ravnomjerne raspodjele, uspoređena sa stvarnim brojem.'));
