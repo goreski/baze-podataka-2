@@ -1113,8 +1113,8 @@ const BPT = (() => {
 </script>
 <script>
 // Zadaci za vježbaonicu 08 (Performanse baze podataka i indeksi). Slajdovi prema ispravljenoj prezentaciji.
-// Podaci se generiraju deterministički: 250 nastavnika (135 s primanjima > 10000, kao 54 % na slajdu 37),
-// 2000 računa (racun_id '1' … '2000', kao '591' na slajdu 17) i 120 djelatnika s opisom (slajd 38).
+// Podaci se generiraju deterministički: 250 nastavnika (135 s primanjima > 10000, kao 54 % na slajdu 43),
+// 2000 računa (racun_id '1' … '2000', kao '591' na slajdu 17) i 120 djelatnika s opisom (slajd 45).
 const INIT_SQL = (() => {
   let seed = 20261125;
   const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
@@ -1168,12 +1168,12 @@ INSERT INTO djelatnik VALUES ${dj.join(',\n')};
 })();
 
 const SECTIONS = [
-  { id: 'A', title: 'Pristup disku i stranice', slides: '11–17', lab: 'trosak' },
-  { id: 'B', title: 'Vrste indeksa', slides: '19–23', lab: 'bstablo' },
-  { id: 'C', title: 'B+ stablo', slides: '24–29', lab: 'bstablo' },
-  { id: 'D', title: 'EXPLAIN', slides: '31–34', lab: 'plan' },
-  { id: 'E', title: 'Dodavanje indeksa', slides: '35–38', lab: 'plan' },
-  { id: 'F', title: 'Kada indeks ne pomaže', slides: '36–39', lab: 'plan' },
+  { id: 'A', title: 'Pristup disku i stranice', slides: '11–18', lab: 'trosak' },
+  { id: 'B', title: 'Vrste indeksa', slides: '20–24', lab: 'bstablo' },
+  { id: 'C', title: 'B+ stablo', slides: '25–32', lab: 'bstablo' },
+  { id: 'D', title: 'EXPLAIN', slides: '34–38', lab: 'plan' },
+  { id: 'E', title: 'Dodavanje indeksa', slides: '39–46', lab: 'plan' },
+  { id: 'F', title: 'Kada indeks ne pomaže', slides: '43–47', lab: 'plan' },
 ];
 
 const TIP = ['ALL', 'index', 'range', 'ref', 'eq_ref', 'const'];
@@ -1184,15 +1184,15 @@ const GRADOVI = ['Bjelovar', 'Daruvar', 'Karlovac', 'Makarska', 'Osijek', 'Petri
 const TASKS = [
   // A — pristup disku
   { id: 'A1', s: 'A', slide: 11, type: 'fields', title: 'Koliko je disk sporiji?',
-    text: 'Pristup zapisu u memoriji traje 100 ns, na magnetnom disku 10 ms, a na SSD-u 100 µs. Koliko je puta pristup disku sporiji od pristupa memoriji?',
+    text: 'Pristup zapisu u memoriji traje 50 ns, na magnetnom disku 12 ms, a na SSD-u 80 µs. Koliko je puta pristup disku sporiji od pristupa memoriji?',
     fields: [
-      { label: 'magnetni disk / memorija', type: 'num', answer: 100000, tol: 0, unit: '×' },
-      { label: 'SSD / memorija', type: 'num', answer: 1000, tol: 0, unit: '×' },
+      { label: 'magnetni disk / memorija', type: 'num', answer: 240000, tol: 0, unit: '×' },
+      { label: 'SSD / memorija', type: 'num', answer: 1600, tol: 0, unit: '×' },
     ],
-    explain: '10 ms = 10.000.000 ns, pa je 10.000.000 / 100 = 100.000 puta; 100 µs = 100.000 ns, pa je SSD 1000 puta sporiji od memorije (slajd 11). Zato baza nastoji smanjiti broj pristupa disku.',
+    explain: '12 ms = 12.000.000 ns, pa je 12.000.000 / 50 = 240.000 puta; 80 µs = 80.000 ns, pa je SSD 1600 puta sporiji od memorije (slajdovi 11 i 18). Zato baza nastoji smanjiti broj pristupa disku.',
     hints: ['Pretvori sve u nanosekunde: 1 ms = 1.000.000 ns, 1 µs = 1000 ns.'] },
 
-  { id: 'A2', s: 'A', slide: 13, star: true, type: 'fields', title: 'Scan datoteke',
+  { id: 'A2', s: 'A', slide: 18, star: true, type: 'fields', title: 'Scan datoteke',
     text: 'Tablica ima 1.000.000 zapisa od po 200 B. Stranica ima 16 KB (16.384 B, kao u MySQL InnoDB), a zapis se ne dijeli na dvije stranice. Koliko stranica treba pročitati za scan datoteke i koliko to traje ako čitanje jedne stranice traje 0,1 ms?',
     fields: [
       { label: 'zapisa po stranici', type: 'num', answer: 81, tol: 0, unit: '' },
@@ -1203,8 +1203,8 @@ const TASKS = [
     hints: ['Isto kao u predavanju 7: ⌊veličina stranice / veličina zapisa⌋.', 'Broj stranica zaokruži prema gore; 0,1 ms = 0,0001 s.'] },
 
   // B — vrste indeksa
-  { id: 'B1', s: 'B', slide: 21, star: true, type: 'fields', title: 'Koja vrsta indeksa?',
-    text: 'Za svaki opis odaberi vrstu indeksa sa slajdova 21–23.',
+  { id: 'B1', s: 'B', slide: 22, star: true, type: 'fields', title: 'Koja vrsta indeksa?',
+    text: 'Za svaki opis odaberi vrstu indeksa sa slajdova 22–24.',
     fields: [
       { label: 'indeks ima zapis za svaku vrijednost ključa pretrage', type: 'choice', options: VRSTE, answer: 0 },
       { label: 'indeks ima zapise samo za neke vrijednosti (npr. prvu u svakom bloku)', type: 'choice', options: VRSTE, answer: 1 },
@@ -1213,98 +1213,98 @@ const TASKS = [
       { label: 'stupac s malo različitih vrijednosti, uvjeti se kombiniraju s AND i OR', type: 'choice', options: VRSTE, answer: 5 },
       { label: 'upiti nad prostornim podacima (npr. točke na karti)', type: 'choice', options: VRSTE, answer: 6 },
     ],
-    explain: 'Dense indeks sadrži svaku vrijednost, sparse samo neke (pa radi samo uz sortiranu datoteku). Primarni (clustering) indeks određuje redoslijed zapisa u datoteci, a sekundarni ne. Bitmap indeksi služe stupcima s malo vrijednosti, a R-stabla prostornim podacima (slajd 23). Napomena: u MySQL InnoDB primarni ključ je ujedno clustering indeks.',
-    hints: ['Slajd 21: dense vs. sparse, primarni vs. sekundarni.', 'Slajd 23: drugi tipovi indeksa.'] },
+    explain: 'Dense indeks sadrži svaku vrijednost, sparse samo neke (pa radi samo uz sortiranu datoteku). Primarni (clustering) indeks određuje redoslijed zapisa u datoteci, a sekundarni ne. Bitmap indeksi služe stupcima s malo vrijednosti, a R-stabla prostornim podacima (slajd 24). Napomena: u MySQL InnoDB primarni ključ je ujedno clustering indeks.',
+    hints: ['Slajd 22: dense vs. sparse, primarni vs. sekundarni.', 'Slajd 24: drugi tipovi indeksa.'] },
 
-  { id: 'B2', s: 'B', slide: 20, type: 'fields', title: 'Cijena indeksa pri izmjeni',
-    text: 'Prema modelu sa slajda 22 tablica racun je u heap datoteci, a svaki indeks u zasebnoj datoteci. Tablica ima tri indeksa: PRIMARY (racun_id), nastavnik_id i idx_saldo (saldo). Koliko struktura (tablica + indeksi) treba izmijeniti za pojedinu naredbu?',
+  { id: 'B2', s: 'B', slide: 21, type: 'fields', title: 'Cijena indeksa pri izmjeni',
+    text: 'Prema modelu sa slajda 23 tablica racun je u heap datoteci, a svaki indeks u zasebnoj datoteci. Tablica ima tri indeksa: PRIMARY (racun_id), nastavnik_id i idx_saldo (saldo). Koliko struktura (tablica + indeksi) treba izmijeniti za pojedinu naredbu?',
     fields: [
       { label: 'INSERT jednog računa', type: 'num', answer: 4, tol: 0, unit: '' },
       { label: 'UPDATE racun SET saldo = saldo - 100 WHERE racun_id = \'591\'', type: 'num', answer: 2, tol: 0, unit: '' },
       { label: 'UPDATE racun SET otvoren = \'2026-01-01\' WHERE racun_id = \'591\'', type: 'num', answer: 1, tol: 0, unit: '' },
     ],
-    explain: 'Novi red ide u tablicu i u svaki indeks: 1 + 3 = 4. Promjena salda mijenja tablicu i indeks idx_saldo (stara vrijednost se briše, nova umeće): 2. Stupac otvoren nije ni u jednom indeksu, pa se mijenja samo tablica: 1. Zato indeks na saldu, koji se stalno mijenja, usporava izmjene (slajd 36).',
-    hints: ['Indeks se mora ažurirati samo ako se promijeni neki od njegovih stupaca (slajd 20).'] },
+    explain: 'Novi red ide u tablicu i u svaki indeks: 1 + 3 = 4. Promjena salda mijenja tablicu i indeks idx_saldo (stara vrijednost se briše, nova umeće): 2. Stupac otvoren nije ni u jednom indeksu, pa se mijenja samo tablica: 1. Zato indeks na saldu, koji se stalno mijenja, usporava izmjene (slajd 41).',
+    hints: ['Indeks se mora ažurirati samo ako se promijeni neki od njegovih stupaca (slajd 21).'] },
 
   // C — B+ stablo
-  { id: 'C1', s: 'C', slide: 25, star: true, type: 'fields', title: 'Faktor grananja',
+  { id: 'C1', s: 'C', slide: 30, star: true, type: 'fields', title: 'Faktor grananja',
     text: 'Čvor B+ stabla stane u blok od 4096 B. Ključ ima 8 B, a pokazivač 8 B. Čvor ima n pokazivača i n − 1 ključeva. Koliki je najveći n?',
     fields: [{ label: 'n', type: 'num', answer: 256, tol: 0, unit: '' }],
-    explain: '8n + 8(n − 1) ≤ 4096 ⇒ 16n ≤ 4104 ⇒ n ≤ 256,5, pa je n = 256. Jedan čvor može imati 256 djece: B+ stabla su široka i plitka (slajd 25).',
+    explain: '8n + 8(n − 1) ≤ 4096 ⇒ 16n ≤ 4104 ⇒ n ≤ 256,5, pa je n = 256. Jedan čvor može imati 256 djece: B+ stabla su široka i plitka (slajdovi 26 i 30).',
     hints: ['Postavi nejednadžbu: n · (veličina pokazivača) + (n − 1) · (veličina ključa) ≤ veličina bloka.'] },
 
-  { id: 'C2', s: 'C', slide: 25, star: true, type: 'fields', title: 'Visina stabla',
+  { id: 'C2', s: 'C', slide: 30, star: true, type: 'fields', title: 'Visina stabla',
     text: 'Stablo iz C1 (n = 256) indeksira 1.000.000 ključeva. Prema DSC-u put od korijena do lista nije dulji od ⌈log⌈n/2⌉(N)⌉. Koliko je to razina i koliko stranica treba pročitati za dohvat jednog zapisa (put kroz stablo + stranica tablice)?',
     fields: [
       { label: 'najveća duljina puta (razina)', type: 'num', answer: 3, tol: 0, unit: '' },
       { label: 'stranica za dohvat jednog zapisa', type: 'num', answer: 4, tol: 0, unit: '' },
     ],
-    explain: '⌈n/2⌉ = 128; log₁₂₈(1.000.000) = ln 10⁶ / ln 128 ≈ 13,82 / 4,85 ≈ 2,85, pa su najviše 3 razine. Dohvat: 3 čvora stabla + 1 stranica tablice = 4 stranice, prema 12.346 stranica za scan iz zadatka A2.',
+    explain: '⌈n/2⌉ = 128; log₁₂₈(1.000.000) = ln 10⁶ / ln 128 ≈ 13,82 / 4,85 ≈ 2,85, pa su najviše 3 razine. Dohvat: 3 čvora stabla + 1 stranica tablice = 4 stranice, prema 12.346 stranica za scan iz zadatka A2 (slajd 30).',
     hints: ['log_b(N) = ln N / ln b.', 'Svaki čvor na putu je jedna stranica; na kraju treba pročitati i stranicu sa zapisom.'] },
 
-  { id: 'C3', s: 'C', slide: 29, type: 'fields', title: 'Dugi ključevi',
+  { id: 'C3', s: 'C', slide: 30, type: 'fields', title: 'Dugi ključevi',
     text: 'Isti blok od 4096 B i pokazivač od 8 B, ali ključ je niz znakova od 40 B. Koliki je sada n i koliko je razina za 1.000.000 ključeva (⌈log⌈n/2⌉(N)⌉)?',
     fields: [
       { label: 'n', type: 'num', answer: 86, tol: 0, unit: '' },
       { label: 'najveća duljina puta (razina)', type: 'num', answer: 4, tol: 0, unit: '' },
     ],
-    explain: '8n + 40(n − 1) ≤ 4096 ⇒ 48n ≤ 4136 ⇒ n = 86. ⌈86/2⌉ = 43; ln 10⁶ / ln 43 ≈ 13,82 / 3,76 ≈ 3,67, pa su 4 razine. Veliki ključevi smanjuju faktor grananja i produbljuju stablo (slajdovi 29 i 38); zato se koristi sažimanje prefiksa ili indeks na prvih N znakova.',
+    explain: '8n + 40(n − 1) ≤ 4096 ⇒ 48n ≤ 4136 ⇒ n = 86. ⌈86/2⌉ = 43; ln 10⁶ / ln 43 ≈ 13,82 / 3,76 ≈ 3,67, pa su 4 razine. Veliki ključevi smanjuju faktor grananja i produbljuju stablo (slajdovi 32 i 45); zato se koristi sažimanje prefiksa ili indeks na prvih N znakova.',
     hints: ['Ista nejednadžba kao u C1, samo s ključem od 40 B.'] },
 
-  { id: 'C4', s: 'C', slide: 28, star: true, type: 'fields', title: 'Pretraga u B+ stablu',
-    text: 'Pogledaj B+ stablo sa slajda 28 (n = 3), koje je i u laboratoriju. Koliko čvorova treba pročitati da se pronađe Daruvar? Koliko listova treba pročitati za upit na raspon od Karlovca do Petrinje (uključivo) i koliko je to ukupno čvorova?',
+  { id: 'C4', s: 'C', slide: 31, star: true, type: 'fields', title: 'Pretraga u B+ stablu',
+    text: 'Pogledaj B+ stablo sa slajda 29 (n = 3), koje je i u laboratoriju. Koliko čvorova treba pročitati da se pronađe Daruvar? Koliko listova treba pročitati za upit na raspon od Karlovca do Petrinje (uključivo) i koliko je to ukupno čvorova?',
     fields: [
       { label: 'čvorova za Daruvar', type: 'num', answer: 3, tol: 0, unit: '' },
       { label: 'listova za raspon Karlovac–Petrinja', type: 'num', answer: 3, tol: 0, unit: '' },
       { label: 'ukupno čvorova za raspon', type: 'num', answer: 5, tol: 0, unit: '' },
     ],
-    explain: 'Daruvar: korijen (Makarska) → čvor Karlovac → list Bjelovar | Daruvar: 3 čvora. Raspon: put do prvog lista (korijen, Karlovac, list Karlovac) pa se listovi čitaju redom preko pokazivača Pn: Makarska, Petrinja | Zagreb. To su 3 lista i ukupno 5 čvorova (slajd 26: listovi su povezani u niz).',
+    explain: 'Daruvar: korijen (Makarska) → čvor Karlovac → list Bjelovar | Daruvar: 3 čvora. Raspon: put do prvog lista (korijen, Karlovac, list Karlovac) pa se listovi čitaju redom preko pokazivača Pn: Makarska, Petrinja | Zagreb. To su 3 lista i ukupno 5 čvorova (slajd 27: listovi su povezani u niz).',
     hints: ['U laboratoriju upiši Daruvar u polje za traženje.', 'Za raspon se samo do prvog lista ide od korijena; dalje se ide pokazivačem na sljedeći list.'] },
 
-  { id: 'C5', s: 'C', slide: 28, type: 'fields', title: 'Umetanje i dijeljenje čvora',
-    text: 'U stablo sa slajda 28 (n = 3, list ima najviše 2 ključa) umeće se Osijek, a zatim Rijeka. Pri dijeljenju lista u starom listu ostaje prvih ⌈n/2⌉ = 2 ključa, a prvi ključ novog lista upisuje se u roditelja.',
+  { id: 'C5', s: 'C', slide: 31, type: 'fields', title: 'Umetanje i dijeljenje čvora',
+    text: 'U stablo sa slajda 29 (n = 3, list ima najviše 2 ključa) umeće se Osijek, a zatim Rijeka. Pri dijeljenju lista u starom listu ostaje prvih ⌈n/2⌉ = 2 ključa, a prvi ključ novog lista upisuje se u roditelja.',
     fields: [
       { label: 'dijeli li se neki čvor pri umetanju Osijeka? (0 = ne, 1 = da)', type: 'num', answer: 0, tol: 0, unit: '' },
       { label: 'koji ključ se pri umetanju Rijeke upisuje u roditelja?', type: 'choice', options: GRADOVI, answer: 7 },
       { label: 'broj listova nakon oba umetanja', type: 'num', answer: 5, tol: 0, unit: '' },
       { label: 'broj razina nakon oba umetanja', type: 'num', answer: 3, tol: 0, unit: '' },
     ],
-    explain: 'Osijek ide u list Makarska, koji ima mjesta: Makarska | Osijek. Rijeka ide u list Petrinja | Zagreb, koji je pun: Petrinja, Rijeka, Zagreb dijele se u Petrinja | Rijeka i Zagreb, a Zagreb se upisuje u roditelja (Petrinja → Petrinja | Zagreb). Roditelj ima mjesta, pa se dalje ništa ne dijeli: listova je 5 (bilo ih je 4), i dalje 3 razine. Provjeri u laboratoriju.',
+    explain: 'Osijek ide u list Makarska, koji ima mjesta: Makarska | Osijek. Rijeka ide u list Petrinja | Zagreb, koji je pun: Petrinja, Rijeka, Zagreb dijele se u Petrinja | Rijeka i Zagreb, a Zagreb se upisuje u roditelja (Petrinja → Petrinja | Zagreb). Roditelj ima mjesta, pa se dalje ništa ne dijeli: listova je 5 (bilo ih je 4), i dalje 3 razine (pravilo dijeljenja na slajdu 31). Provjeri u laboratoriju.',
     hints: ['Gdje bi Osijek stajao po abecedi? Ima li taj list mjesta?', 'Rijeka ide između Petrinje i Zagreba; taj list već ima 2 ključa.'] },
 
   // D — EXPLAIN
-  { id: 'D1', s: 'D', slide: 33, star: true, type: 'fields', sandbox: true, title: 'EXPLAIN po primarnom ključu',
-    text: 'U editoru izvrši EXPLAIN SELECT * FROM nastavnik WHERE id = 240; i pročitaj plan.',
+  { id: 'D1', s: 'D', slide: 36, star: true, type: 'fields', sandbox: true, title: 'EXPLAIN po primarnom ključu',
+    text: 'U editoru izvrši EXPLAIN SELECT * FROM nastavnik WHERE id = 117; i pročitaj plan.',
     fields: [
       { label: 'type', type: 'choice', options: TIP, answer: 5 },
       { label: 'key', type: 'text', answer: 'PRIMARY' },
       { label: 'key_len', type: 'num', answer: 4, tol: 0, unit: 'B' },
       { label: 'rows', type: 'num', answer: 1, tol: 0, unit: '' },
     ],
-    explain: 'Uvjet na cijelom primarnom ključu jednakošću daje najviše jedan red: type const, key PRIMARY, rows 1. key_len 4 je duljina ključa INT u bajtovima (slajd 33).',
+    explain: 'Uvjet na cijelom primarnom ključu jednakošću daje najviše jedan red: type const, key PRIMARY, rows 1. key_len 4 je duljina ključa INT u bajtovima (slajd 36).',
     hints: ['Upiši EXPLAIN ispred SELECT-a i izvrši (Ctrl + Enter).', 'Laboratorij desno objašnjava svaki stupac plana.'] },
 
-  { id: 'D2', s: 'D', slide: 34, star: true, type: 'fields', sandbox: true, title: 'Nepostojeći ključ',
-    text: 'Izvrši EXPLAIN SELECT * FROM nastavnik WHERE id = 1040;',
+  { id: 'D2', s: 'D', slide: 37, star: true, type: 'fields', sandbox: true, title: 'Nepostojeći ključ',
+    text: 'Izvrši EXPLAIN SELECT * FROM nastavnik WHERE id = 777;',
     fields: [
       { label: 'Extra', type: 'choice', options: ['Using where', 'Using index', 'no matching row in const table', 'Impossible WHERE'], answer: 2 },
       { label: 'zašto je table NULL?', type: 'choice', options: ['tablica nastavnik ne postoji', 'planer je već iz indeksa primarnog ključa saznao da takav red ne postoji', 'upit nije ispravan'], answer: 1 },
     ],
-    explain: 'Kod tipa const planer odmah, još tijekom planiranja, pogleda indeks primarnog ključa. Kad red ne postoji, plan se svodi na „no matching row in const table” i tablica se uopće ne čita (slajd 34).',
+    explain: 'Kod tipa const planer odmah, još tijekom planiranja, pogleda indeks primarnog ključa. Kad red ne postoji, plan se svodi na „no matching row in const table” i tablica se uopće ne čita (slajd 37).',
     hints: ['Usporedi s planom iz D1.'] },
 
-  { id: 'D3', s: 'D', slide: 34, star: true, type: 'fields', sandbox: true, title: 'Upit bez indeksa',
-    text: 'Izvrši EXPLAIN SELECT * FROM nastavnik WHERE primanja > 10000;',
+  { id: 'D3', s: 'D', slide: 37, star: true, type: 'fields', sandbox: true, title: 'Upit bez indeksa',
+    text: 'Izvrši EXPLAIN SELECT * FROM nastavnik WHERE primanja < 9000;',
     fields: [
       { label: 'type', type: 'choice', options: TIP, answer: 0 },
       { label: 'possible_keys', type: 'text', answer: 'NULL' },
       { label: 'rows', type: 'num', answer: 250, tol: 0, unit: '' },
       { label: 'filtered', type: 'num', answer: 33.33, tol: 0.005, unit: '%' },
     ],
-    explain: 'Na stupcu primanja nema indeksa, pa nema ni mogućih ključeva: baza čita svih 250 redova (type ALL, scan datoteke). Bez indeksa i statistike MySQL za uvjet s > pretpostavlja da prolazi trećina redova (filtered 33.33), kao na slajdu 34.',
+    explain: 'Na stupcu primanja nema indeksa, pa nema ni mogućih ključeva: baza čita svih 250 redova (type ALL, scan datoteke). Bez indeksa i statistike MySQL za uvjet s < ili > pretpostavlja da prolazi trećina redova (filtered 33.33), kao na slajdu 37.',
     hints: ['ALL znači scan cijele tablice.', 'filtered je procjena postotka pročitanih redova koji zadovoljavaju uvjet.'] },
 
-  { id: 'D4', s: 'D', slide: 17, type: 'fields', sandbox: true, title: 'Broj ili niz znakova?',
+  { id: 'D4', s: 'D', slide: 44, type: 'fields', sandbox: true, title: 'Broj ili niz znakova?',
     text: "Stupac racun_id je VARCHAR(10). Izvrši EXPLAIN za upit sa slajda 17 (WHERE racun_id = '591'), a zatim za isti upit bez navodnika (WHERE racun_id = 591).",
     fields: [
       { label: "type za racun_id = '591'", type: 'choice', options: TIP, answer: 5 },
@@ -1312,10 +1312,10 @@ const TASKS = [
       { label: 'type za racun_id = 591', type: 'choice', options: TIP, answer: 0 },
       { label: 'key za racun_id = 591', type: 'text', answer: 'NULL' },
     ],
-    explain: "S navodnicima se niz uspoređuje s nizom i koristi se primarni ključ: const, key_len 4 · 10 + 2 = 42 (utf8mb4 ima do 4 B po znaku, plus 2 B za duljinu). Bez navodnika MySQL svaki racun_id pretvara u broj, a to se ne može tražiti u indeksu ('591', '0591' i ' 591' svi su jednaki 591): type ALL, iako je PRIMARY među possible_keys.",
+    explain: "S navodnicima se niz uspoređuje s nizom i koristi se primarni ključ: const, key_len 4 · 10 + 2 = 42 (utf8mb4 ima do 4 B po znaku, plus 2 B za duljinu). Bez navodnika MySQL svaki racun_id pretvara u broj, a to se ne može tražiti u indeksu ('591', '0591' i ' 591' svi su jednaki 591): type ALL, iako je PRIMARY među possible_keys (slajd 44).",
     hints: ['Usporedi stupce possible_keys i key u oba plana.'] },
 
-  { id: 'D5', s: 'D', slide: 32, type: 'fields', sandbox: true, title: 'Plan spoja',
+  { id: 'D5', s: 'D', slide: 35, type: 'fields', sandbox: true, title: 'Plan spoja',
     text: 'Izvrši EXPLAIN SELECT n.prezime, r.saldo FROM nastavnik n JOIN racun r ON r.nastavnik_id = n.id WHERE n.id BETWEEN 1 AND 10;',
     fields: [
       { label: 'type za n', type: 'choice', options: TIP, answer: 2 },
@@ -1323,54 +1323,54 @@ const TASKS = [
       { label: 'key za r', type: 'text', answer: 'nastavnik_id' },
       { label: 'rows za r (procjena po jednom nastavniku)', type: 'num', answer: 8, tol: 0, unit: '' },
     ],
-    explain: 'Nastavnici se čitaju rasponom po primarnom ključu (range, 10 redova). Za svakog se računi traže indeksom nastavnik_id, koji je baza stvorila uz strani ključ (slajd 32): type ref, oko 2000 / 250 = 8 računa po nastavniku. Spoj primarnog i stranog ključa tako ne treba scan tablice racun.',
+    explain: 'Nastavnici se čitaju rasponom po primarnom ključu (range, 10 redova). Za svakog se računi traže indeksom nastavnik_id, koji je baza stvorila uz strani ključ (slajd 35): type ref, oko 2000 / 250 = 8 računa po nastavniku. Spoj primarnog i stranog ključa tako ne treba scan tablice racun.',
     hints: ['Plan spoja ima po jedan red za svaku tablicu, redom kojim se čitaju.'] },
 
   // E — dodavanje indeksa
-  { id: 'E1', s: 'E', slide: 35, star: true, type: 'sql', title: 'CREATE INDEX',
-    text: 'Stvori indeks idx_primanja na stupcu primanja tablice nastavnik (slajd 35).',
+  { id: 'E1', s: 'E', slide: 39, star: true, type: 'sql', title: 'CREATE INDEX',
+    text: 'Stvori indeks idx_primanja na stupcu primanja tablice nastavnik (slajd 39).',
     sol: 'CREATE INDEX idx_primanja ON nastavnik (primanja);',
     tests: [{ sql: 'SHOW INDEX FROM nastavnik;', why: 'popis indeksa tablice nastavnik mora sadržavati idx_primanja' }],
     explain: 'CREATE INDEX stvara B+ stablo i puni ga postojećim podacima. Isto radi i ALTER TABLE nastavnik ADD INDEX idx_primanja (primanja);.',
     hints: ['CREATE INDEX ime ON tablica (stupac);', 'Provjeri rezultat sa SHOW INDEX FROM nastavnik;.'] },
 
-  { id: 'E2', s: 'E', slide: 37, star: true, type: 'fields', sandbox: true, setup: 'CREATE INDEX idx_primanja ON nastavnik (primanja);', title: 'Koristi li baza novi indeks?',
-    text: 'Indeks idx_primanja postoji. Izvrši EXPLAIN za WHERE primanja > 10000, a zatim za WHERE primanja > 15000 (SELECT * FROM nastavnik).',
+  { id: 'E2', s: 'E', slide: 43, star: true, type: 'fields', sandbox: true, setup: 'CREATE INDEX idx_primanja ON nastavnik (primanja);', title: 'Koristi li baza novi indeks?',
+    text: 'Indeks idx_primanja postoji. Izvrši EXPLAIN za WHERE primanja > 12000, a zatim za WHERE primanja > 15000 (SELECT * FROM nastavnik).',
     fields: [
-      { label: 'key za primanja > 10000', type: 'text', answer: 'NULL' },
-      { label: 'filtered za primanja > 10000', type: 'num', answer: 54, tol: 0.005, unit: '%' },
+      { label: 'key za primanja > 12000', type: 'text', answer: 'NULL' },
+      { label: 'filtered za primanja > 12000', type: 'num', answer: 38, tol: 0.005, unit: '%' },
       { label: 'type za primanja > 15000', type: 'choice', options: TIP, answer: 2 },
       { label: 'rows za primanja > 15000', type: 'num', answer: 20, tol: 0, unit: '' },
     ],
-    explain: 'Za > 10000 indeks je među possible_keys, ali ga baza ne koristi: uvjet obuhvaća 54 % redova, pa je scan jeftiniji od 135 skokova iz indeksa u tablicu (slajd 37). Za > 15000 prolazi samo 20 redova (8 %), pa baza čita raspon iz indeksa (type range).',
+    explain: 'Za > 12000 indeks je među possible_keys, ali ga baza ne koristi: uvjet obuhvaća 38 % redova (95 od 250), pa je scan jeftiniji od 95 skokova iz indeksa u tablicu (slajd 43). Za > 15000 prolazi samo 20 redova (8 %), pa baza čita raspon iz indeksa (type range).',
     note: 'Vježbaonica koristi pojednostavljeni model troška: indeks koji nije pokrivajući koristi se ako uvjet obuhvaća manje od oko 30 % redova. MySQL tu granicu računa iz statistike i cijene pristupa.',
     hints: ['Usporedi possible_keys i key.', 'Koliki je udio redova koji prolaze u jednom i u drugom slučaju?'] },
 
-  { id: 'E3', s: 'E', slide: 35, star: true, type: 'sql', title: 'Indeks na više stupaca',
+  { id: 'E3', s: 'E', slide: 40, star: true, type: 'sql', title: 'Indeks na više stupaca',
     text: "Upit SELECT * FROM nastavnik WHERE fakultet = 'Fizika' AND primanja > 12000; treba brže izvoditi. Stvori indeks idx_fak_primanja na stupcima fakultet i primanja (tim redom) i provjeri plan s EXPLAIN.",
     sol: 'CREATE INDEX idx_fak_primanja ON nastavnik (fakultet, primanja);',
     tests: [
       { sql: 'SHOW INDEX FROM nastavnik;', why: 'idx_fak_primanja mora imati stupce fakultet (1) i primanja (2)' },
       { sql: "EXPLAIN SELECT * FROM nastavnik WHERE fakultet = 'Fizika' AND primanja > 12000;", why: 'plan mora koristiti idx_fak_primanja (type range)' },
     ],
-    explain: 'Uz složeni indeks baza traži fakultet = Fizika i unutar njega raspon primanja: type range, key_len 82 + 5 = 87 (oba stupca). Indeks fakultet (uz strani ključ) dao bi svih 45 nastavnika Fizike.',
+    explain: 'Uz složeni indeks baza traži fakultet = Fizika i unutar njega raspon primanja: type range, key_len 82 + 5 = 87 (oba stupca). Indeks fakultet (uz strani ključ) dao bi svih 45 nastavnika Fizike (slajd 40).',
     hints: ['CREATE INDEX ime ON tablica (stupac1, stupac2);', 'Redoslijed stupaca je važan: prvo stupac s jednakošću.'] },
 
-  { id: 'E4', s: 'E', slide: 35, type: 'multi', title: 'Pravilo lijevog prefiksa',
+  { id: 'E4', s: 'E', slide: 40, type: 'multi', title: 'Pravilo lijevog prefiksa',
     text: 'Postoji indeks idx_fak_primanja (fakultet, primanja). Koje uvjete WHERE taj indeks može iskoristiti za pretragu? Provjeri u editoru nakon što stvoriš indeks.',
     options: ["fakultet = 'Fizika'", 'primanja > 12000', "fakultet = 'Fizika' AND primanja > 12000", "fakultet LIKE 'Fiz%'", "primanja = 9000 AND prezime = 'Horvat'"],
     answer: [0, 2, 3],
-    explain: 'Složeni indeks sortiran je prvo po fakultetu, a unutar fakulteta po primanjima. Može se koristiti kad uvjet ograničava prvi stupac (jednakošću ili rasponom, kao LIKE s prefiksom), a drugi samo uz jednakost na prvom. Uvjet samo na primanjima nema početnu točku u indeksu, kao što se u imeniku ne može tražiti samo po imenu.',
+    explain: 'Složeni indeks sortiran je prvo po fakultetu, a unutar fakulteta po primanjima. Može se koristiti kad uvjet ograničava prvi stupac (jednakošću ili rasponom, kao LIKE s prefiksom), a drugi samo uz jednakost na prvom. Uvjet samo na primanjima nema početnu točku u indeksu, kao što se u imeniku ne može tražiti samo po imenu (slajd 40).',
     hints: ['Zamisli telefonski imenik sortiran po prezimenu pa imenu.'] },
 
-  { id: 'E5', s: 'E', slide: 38, type: 'sql', title: 'Indeks na prefiksu',
-    text: 'Stvori indeks idx_opis na prvih 5 znakova stupca opis tablice djelatnik (slajd 38).',
+  { id: 'E5', s: 'E', slide: 45, type: 'sql', title: 'Indeks na prefiksu',
+    text: 'Stvori indeks idx_opis na prvih 5 znakova stupca opis tablice djelatnik (slajd 45).',
     sol: 'CREATE INDEX idx_opis ON djelatnik (opis(5));',
     tests: [{ sql: 'SHOW INDEX FROM djelatnik;', why: 'idx_opis mora imati Sub_part 5' }],
-    explain: 'Duljina u zagradi iza stupca ograničava ključ na prvih N znakova; SHOW INDEX to pokazuje u stupcu Sub_part. Za stupce TEXT i BLOB MySQL prefiks traži obavezno.',
+    explain: 'Duljina u zagradi iza stupca ograničava ključ na prvih N znakova; SHOW INDEX to pokazuje u stupcu Sub_part (slajdovi 42 i 46). Za stupce TEXT i BLOB MySQL prefiks traži obavezno.',
     hints: ['Sintaksa je stupac(N) unutar zagrade s popisom stupaca.'] },
 
-  { id: 'E6', s: 'E', slide: 38, type: 'fields', sandbox: true, title: 'Koliko dug prefiks?',
+  { id: 'E6', s: 'E', slide: 46, type: 'fields', sandbox: true, title: 'Koliko dug prefiks?',
     text: 'Prefiks je dobar ako dobro razlikuje vrijednosti. Upitom s COUNT(DISTINCT LEFT(opis, n)) izračunaj koliko različitih vrijednosti imaju prvih 5 i prvih 20 znakova opisa, i koliko cijeli opis.',
     fields: [
       { label: 'različitih LEFT(opis, 5)', type: 'num', answer: 'calc', calc: 'SELECT COUNT(DISTINCT LEFT(opis, 5)) FROM djelatnik', tol: 0, unit: '' },
@@ -1378,11 +1378,11 @@ const TASKS = [
       { label: 'različitih opisa', type: 'num', answer: 'calc', calc: 'SELECT COUNT(DISTINCT opis) FROM djelatnik', tol: 0, unit: '' },
       { label: 'je li 5 znakova dobar prefiks?', type: 'choice', options: ['da, vrijednosti se razlikuju već u prvih 5 znakova', 'ne, prvih 5 znakova slabo razlikuje vrijednosti'], answer: 1 },
     ],
-    explain: "Opisi počinju istim riječima (Voditelj, Viši referent, Administrator …), pa prvih 5 znakova daje malo različitih vrijednosti i indeks malo pomaže (slajd 38). Dulji prefiks razlikuje više vrijednosti, a i dalje je manji od cijelog stupca.",
+    explain: "Opisi počinju istim riječima (Voditelj, Viši referent, Administrator …), pa prvih 5 znakova daje malo različitih vrijednosti i indeks malo pomaže (slajd 45). Dulji prefiks razlikuje više vrijednosti, a i dalje je manji od cijelog stupca (slajd 46).",
     hints: ['SELECT COUNT(DISTINCT LEFT(opis, 5)), COUNT(DISTINCT LEFT(opis, 20)), COUNT(DISTINCT opis) FROM djelatnik;'] },
 
   // F — kada indeks ne pomaže
-  { id: 'F1', s: 'F', slide: 37, star: true, type: 'fields', sandbox: true, setup: 'CREATE INDEX idx_primanja ON nastavnik (primanja);\nCREATE INDEX idx_prezime ON nastavnik (prezime);', title: 'Koristi li upit indeks?',
+  { id: 'F1', s: 'F', slide: 44, star: true, type: 'fields', sandbox: true, setup: 'CREATE INDEX idx_primanja ON nastavnik (primanja);\nCREATE INDEX idx_prezime ON nastavnik (prezime);', title: 'Koristi li upit indeks?',
     text: 'Postoje indeksi idx_primanja i idx_prezime. Za svaki uvjet (SELECT * FROM nastavnik WHERE …) predvidi koristi li plan indeks, pa provjeri s EXPLAIN.',
     fields: [
       { label: 'primanja = 8000', type: 'choice', options: DA_NE, answer: 0 },
@@ -1392,32 +1392,32 @@ const TASKS = [
       { label: 'ROUND(primanja) = 8000', type: 'choice', options: DA_NE, answer: 1 },
       { label: 'primanja > 10000', type: 'choice', options: DA_NE, answer: 1 },
     ],
-    explain: 'Indeks se može koristiti kad je stupac sam na jednoj strani usporedbe. Izraz nad stupcem (primanja * 12, ROUND(primanja)) skriva vrijednost koja je u indeksu. LIKE s fiksnim početkom je raspon u indeksu, a LIKE koji počinje s % nema početnu točku. Za primanja > 10000 indeks bi se mogao koristiti, ali je scan jeftiniji (54 % redova, slajd 37).',
+    explain: 'Indeks se može koristiti kad je stupac sam na jednoj strani usporedbe. Izraz nad stupcem (primanja * 12, ROUND(primanja)) skriva vrijednost koja je u indeksu. LIKE s fiksnim početkom je raspon u indeksu, a LIKE koji počinje s % nema početnu točku. Za primanja > 10000 indeks bi se mogao koristiti, ali je scan jeftiniji (54 % redova, slajd 43).',
     hints: ['Pitaj se: može li baza iz uvjeta odrediti od kojeg mjesta u sortiranom indeksu početi?'] },
 
-  { id: 'F2', s: 'F', slide: 39, star: true, type: 'sql', setup: 'CREATE INDEX idx_primanja ON nastavnik (primanja);', title: 'Prepiši upit da koristi indeks',
+  { id: 'F2', s: 'F', slide: 44, star: true, type: 'sql', setup: 'CREATE INDEX idx_primanja ON nastavnik (primanja);', title: 'Prepiši upit da koristi indeks',
     text: 'Upit SELECT id, prezime FROM nastavnik WHERE primanja * 12 > 216000; ne koristi idx_primanja. Prepiši ga tako da vrati iste retke, a plan koristi indeks.',
     sol: 'SELECT id, prezime FROM nastavnik WHERE primanja > 18000;',
     expectSql: 'SELECT id, prezime FROM nastavnik WHERE primanja * 12 > 216000;',
     explainKey: 'idx_primanja',
-    explain: 'primanja · 12 > 216.000 ⇔ primanja > 18.000. Kad je stupac sam na lijevoj strani, baza traži raspon u indeksu (range, 6 redova). Isto vrijedi za funkcije: umjesto YEAR(datum) = 2026 piše se datum BETWEEN \'2026-01-01\' AND \'2026-12-31\'.',
+    explain: 'primanja · 12 > 216.000 ⇔ primanja > 18.000. Kad je stupac sam na lijevoj strani, baza traži raspon u indeksu (range, 6 redova). Isto vrijedi za funkcije: umjesto YEAR(datum) = 2026 piše se datum BETWEEN \'2026-01-01\' AND \'2026-12-31\' (slajd 44).',
     hints: ['Podijeli obje strane nejednakosti s 12.'] },
 
-  { id: 'F3', s: 'F', slide: 38, type: 'fields', sandbox: true, setup: 'CREATE INDEX idx_fak_primanja ON nastavnik (fakultet, primanja);', title: 'Pokrivajući indeks',
+  { id: 'F3', s: 'F', slide: 40, type: 'fields', sandbox: true, setup: 'CREATE INDEX idx_fak_primanja ON nastavnik (fakultet, primanja);', title: 'Pokrivajući indeks',
     text: "Postoji idx_fak_primanja (fakultet, primanja). Usporedi EXPLAIN za SELECT * FROM nastavnik WHERE fakultet = 'Fizika' i za SELECT fakultet, primanja FROM nastavnik WHERE fakultet = 'Fizika'.",
     fields: [
       { label: 'key za SELECT *', type: 'text', answer: 'fakultet' },
       { label: 'key za SELECT fakultet, primanja', type: 'text', answer: 'idx_fak_primanja' },
       { label: 'Extra za SELECT fakultet, primanja', type: 'choice', options: ['Using where', 'Using index', 'Using filesort', 'Using temporary'], answer: 1 },
     ],
-    explain: 'Kad indeks sadrži sve stupce koje upit treba, baza čita samo indeks, bez skokova u tablicu: Extra Using index (pokrivajući indeks). Za SELECT * treba čitati i tablicu, pa je oba indeksa jednako dobra; plan bira kraći indeks fakultet.',
+    explain: 'Kad indeks sadrži sve stupce koje upit treba, baza čita samo indeks, bez skokova u tablicu: Extra Using index (pokrivajući indeks). Za SELECT * treba čitati i tablicu, pa je oba indeksa jednako dobra; plan bira kraći indeks fakultet (slajd 40).',
     hints: ['Koje stupce upit treba, a koji su u indeksu?'] },
 
-  { id: 'F4', s: 'F', slide: 39, type: 'sql', setup: 'CREATE INDEX idx_saldo ON racun (saldo);', title: 'Brisanje nekorištenog indeksa',
-    text: 'Indeks idx_saldo na tablici racun ne koristi nijedan važan upit, a usporava svaku promjenu salda (slajd 36). Obriši ga.',
+  { id: 'F4', s: 'F', slide: 42, type: 'sql', setup: 'CREATE INDEX idx_saldo ON racun (saldo);', title: 'Brisanje nekorištenog indeksa',
+    text: 'Indeks idx_saldo na tablici racun ne koristi nijedan važan upit, a usporava svaku promjenu salda (slajd 41). Obriši ga.',
     sol: 'DROP INDEX idx_saldo ON racun;',
     tests: [{ sql: 'SHOW INDEX FROM racun;', why: 'tablica racun više ne smije imati idx_saldo' }],
-    explain: 'U MySQL-u se uz ime indeksa navodi i tablica: DROP INDEX ime ON tablica (ili ALTER TABLE racun DROP INDEX idx_saldo). Indeks potreban za strani ključ ne može se obrisati (ERROR 1553).',
+    explain: 'U MySQL-u se uz ime indeksa navodi i tablica: DROP INDEX ime ON tablica (ili ALTER TABLE racun DROP INDEX idx_saldo). Indeks potreban za strani ključ ne može se obrisati (ERROR 1553, slajd 42).',
     hints: ['DROP INDEX ime ON tablica;'] },
 ];
 </script>
@@ -1609,7 +1609,7 @@ const TASKS = [
   LAB.trosak = b => {
     const inp = (id, v, lab) => h('label', { class: 'li' }, lab, h('input', { id, type: 'text', inputmode: 'decimal', value: v }));
     const out = h('pre', { class: 'lab-out mono', id: 'tOut' });
-    b.append(h('p', { class: 'lab-p' }, 'Usporedba scana datoteke i dohvata jednog zapisa preko B+ stabla. Mijenjaj vrijednosti i prati rezultat.'),
+    b.append(h('p', { class: 'lab-p' }, 'Usporedba scana datoteke i dohvata jednog zapisa preko B+ stabla (slajdovi 18 i 30). Mijenjaj vrijednosti i prati rezultat.'),
       h('div', { class: 'lgrid' }, inp('tN', '500.000', 'broj zapisa'), inp('tR', '120', 'veličina zapisa (B)'), inp('tP', '8192', 'veličina stranice (B)'), inp('tMs', '0,1', 'čitanje stranice (ms)'), inp('tK', '8', 'ključ (B)'), inp('tPtr', '8', 'pokazivač (B)')), out);
     const calc = () => {
       const [N, R, P, ms, K, Ptr] = ['tN', 'tR', 'tP', 'tMs', 'tK', 'tPtr'].map(id => CHK.parseNum($(id).value));
@@ -1622,14 +1622,14 @@ const TASKS = [
   };
 
   // B+ stablo
-  let T = BPT.slide28(), hl = { nodes: new Set(), leaves: new Set() }, blog = 'Stablo sa slajda 28 (n = 3). Upiši ključ i umetni ga, ili traži ključ ili raspon.';
+  let T = BPT.slide28(), hl = { nodes: new Set(), leaves: new Set() }, blog = 'Stablo sa slajda 29 (n = 3). Upiši ključ i umetni ga, ili traži ključ ili raspon.';
   LAB.bstablo = b => {
     const nSel = h('select', { id: 'bN', 'aria-label': 'n' }, [3, 4, 5, 6].map(n => h('option', { value: n }, 'n = ' + n)));
     nSel.value = T.n;
     nSel.onchange = () => { T = BPT.create(+nSel.value); hl = { nodes: new Set(), leaves: new Set() }; blog = `Prazno stablo, n = ${T.n} (list ima najviše ${T.n - 1} ključ${T.n - 1 < 5 ? 'a' : 'eva'}).`; drawTree(); };
     const val = () => { const v = $('bKey').value.trim(); return /^-?\d+$/.test(v) ? +v : v; };
-    b.append(h('p', { class: 'lab-p' }, 'B+ stablo (slajdovi 25–28). Ključevi su gradovi ili brojevi; listovi su povezani pokazivačem na sljedeći list.'),
-      h('div', { class: 'lrow' }, nSel, h('button', { class: 'btn', onclick: () => { T = BPT.slide28(); nSel.value = 3; hl = { nodes: new Set(), leaves: new Set() }; blog = 'Stablo sa slajda 28 (n = 3).'; drawTree(); } }, 'Stablo sa slajda 28'),
+    b.append(h('p', { class: 'lab-p' }, 'B+ stablo (slajdovi 26–31). Ključevi su gradovi ili brojevi; listovi su povezani pokazivačem na sljedeći list.'),
+      h('div', { class: 'lrow' }, nSel, h('button', { class: 'btn', onclick: () => { T = BPT.slide28(); nSel.value = 3; hl = { nodes: new Set(), leaves: new Set() }; blog = 'Stablo sa slajda 29 (n = 3).'; drawTree(); } }, 'Stablo sa slajda 29'),
         h('button', { class: 'btn', onclick: () => { for (let i = 1; i <= 15; i++) BPT.insert(T, i * 10); hl = { nodes: new Set(), leaves: new Set() }; blog = 'Umetnuti su ključevi 10, 20, … 150.'; drawTree(); } }, 'Dodaj 10 … 150')),
       h('div', { class: 'lrow' }, h('input', { id: 'bKey', type: 'text', placeholder: 'ključ, npr. Osijek', 'aria-label': 'Ključ', style: 'flex:1;min-width:120px' }),
         h('button', { class: 'btn', onclick: () => { const k = val(); if (k === '') return; const r = BPT.insert(T, k); hl = { nodes: new Set(BPT.search(T, k).path.map(x => x.id)), leaves: new Set() }; blog = r.log.join('\n'); drawTree(); } }, 'Umetni'),

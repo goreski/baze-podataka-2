@@ -286,7 +286,7 @@ aside.lab { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); m
 
     <main class="work" id="work">
       <section class="task" aria-labelledby="tTitle">
-        <div class="meta"><span id="tMeta">A1 · Procesiranje upita</span><span id="tSlide">slajd 12</span></div>
+        <div class="meta"><span id="tMeta">A1 · Procesiranje upita</span><span id="tSlide">slajd 14</span></div>
         <h2 id="tTitle">Tri koraka</h2>
         <p class="text" id="tText"></p>
         <p class="note" id="tNote" hidden></p>
@@ -1075,7 +1075,7 @@ const CHK = (() => {
   const xor = (...xs) => xs.reduce((a, b) => a ^ b, 0);
   const b8 = n => (n >>> 0).toString(2).padStart(8, '0');
 
-  // Zapis varijabilne veličine kao na slajdu 40: vals = [ID, ime, fakultet, primanja].
+  // Zapis varijabilne veličine kao na slajdu 48: vals = [ID, ime, fakultet, primanja].
   function varRecord(vals) {
     const varIdx = [0, 1, 2]; let pos = 12 + 8 + 1; const pairs = [];
     for (const i of varIdx) { const v = vals[i]; const len = v == null ? 0 : new TextEncoder().encode(v).length; pairs.push([pos, len]); pos += len; }
@@ -1142,8 +1142,8 @@ const SQLCHK = (() => {
 })();
 </script>
 <script>
-// Baza za vježbaonicu 09 (Evaluacija SQL upita): shema sa slajda 39 (zadaca, predana_zadaca, datoteka)
-// proširena tablicama student i log_pristupa (uvezeni dnevnik e-učenja bez ijednog indeksa, slajd 29).
+// Baza za vježbaonicu 09 (Evaluacija SQL upita): shema sa slajda 47 (zadaca, predana_zadaca, datoteka)
+// proširena tablicama student i log_pristupa (uvezeni dnevnik e-učenja bez ijednog indeksa, slajd 36).
 // Podaci se generiraju deterministički.
 const INIT_SQL = (() => {
   let seed = 20261202;
@@ -1220,12 +1220,12 @@ INSERT INTO log_pristupa VALUES ${log.join(',\n')};
 // Zadaci za vježbaonicu 09 (Evaluacija SQL upita). Slajdovi prema ispravljenoj prezentaciji.
 // Formule troška prema DSC, 6. izdanje, poglavlje 12 (broj prijenosa blokova, bez vremena traženja).
 const SECTIONS = [
-  { id: 'A', title: 'Procesiranje upita', slides: '12–16', lab: 'plan' },
-  { id: 'B', title: 'Selekcija i projekcija', slides: '19–22', lab: 'trosak' },
-  { id: 'C', title: 'Sortiranje', slides: '23', lab: 'sort' },
-  { id: 'D', title: 'Algoritmi spajanja', slides: '25–35', lab: 'trosak' },
-  { id: 'E', title: 'Plan spoja u MySQL-u', slides: '29, 36–41', lab: 'plan' },
-  { id: 'F', title: 'Statistike tablica', slides: '43–44', lab: 'plan' },
+  { id: 'A', title: 'Procesiranje upita', slides: '14–20', lab: 'plan' },
+  { id: 'B', title: 'Selekcija i projekcija', slides: '23–27', lab: 'trosak' },
+  { id: 'C', title: 'Sortiranje', slides: '28–31', lab: 'sort' },
+  { id: 'D', title: 'Algoritmi spajanja', slides: '32–43', lab: 'trosak' },
+  { id: 'E', title: 'Plan spoja u MySQL-u', slides: '36, 44–53', lab: 'plan' },
+  { id: 'F', title: 'Statistike tablica', slides: '54–56', lab: 'plan' },
 ];
 
 const KORACI = ['parsiranje SQL-a u internu reprezentaciju', 'optimizacija: izbor plana izvršavanja', 'evaluacija (izvođenje) plana'];
@@ -1237,35 +1237,35 @@ const TREE = ['Nested loop inner join', 'Inner hash join', 'Sort-merge join', 'T
 
 const TASKS = [
   // A — procesiranje upita
-  { id: 'A1', s: 'A', slide: 12, star: true, type: 'fields', title: 'Tri koraka',
+  { id: 'A1', s: 'A', slide: 14, star: true, type: 'fields', title: 'Tri koraka',
     text: 'Baza podataka obrađuje SQL upit kroz tri osnovna koraka. Poredaj ih.',
     fields: [
       { label: '1. korak', type: 'choice', options: KORACI, answer: 0 },
       { label: '2. korak', type: 'choice', options: KORACI, answer: 1 },
       { label: '3. korak', type: 'choice', options: KORACI, answer: 2 },
     ],
-    explain: 'Parser provjerava sintaksu i pretvara upit u internu reprezentaciju (stablo relacijske algebre). Optimizator iz nje generira ekvivalentne planove i bira najjeftiniji, a izvršni sustav (evaluation engine) izvodi odabrani plan i vraća rezultat (slajd 12, DSC 12.1). EXPLAIN prikazuje plan nakon drugog koraka.',
+    explain: 'Parser provjerava sintaksu i pretvara upit u internu reprezentaciju (stablo relacijske algebre). Optimizator iz nje generira ekvivalentne planove i bira najjeftiniji, a izvršni sustav (evaluation engine) izvodi odabrani plan i vraća rezultat (slajd 14, DSC 12.1). EXPLAIN prikazuje plan nakon drugog koraka.',
     hints: ['Optimizirati se može tek ono što je pročitano i razumljeno.'] },
 
-  { id: 'A2', s: 'A', slide: 14, star: true, type: 'multi', title: 'Ekvivalentni izrazi',
+  { id: 'A2', s: 'A', slide: 19, star: true, type: 'multi', title: 'Ekvivalentni izrazi',
     text: 'Upit SELECT stanje FROM racun WHERE stanje < 2500 u relacijskoj algebri je Π[stanje](σ[stanje < 2500](racun)). Koji izrazi daju isti rezultat (kao multiskup)? Uglate zagrade označavaju indeks operatora.',
     options: ['σ[stanje < 2500](Π[stanje](racun))', 'Π[stanje](σ[stanje < 2500](Π[broj, stanje](racun)))', 'Π[stanje](σ[stanje > 2500](racun))', 'σ[stanje < 2500](Π[broj](racun))', 'Π[stanje](racun)'],
     answer: [0, 1],
-    explain: 'Selekcija i projekcija mogu zamijeniti mjesta kad projekcija zadržava sve stupce koje uvjet koristi (DSC 13.2). Zato su prva dva izraza ekvivalentna. U četvrtom stupac stanje više ne postoji kad se uvjet provjerava, a treći i peti vraćaju druge retke. Optimizator koristi takva pravila da generira ekvivalentne planove (slajd 14).',
+    explain: 'Selekcija i projekcija mogu zamijeniti mjesta kad projekcija zadržava sve stupce koje uvjet koristi (DSC 13.2). Zato su prva dva izraza ekvivalentna. U četvrtom stupac stanje više ne postoji kad se uvjet provjerava, a treći i peti vraćaju druge retke. Optimizator koristi takva pravila da generira ekvivalentne planove (slajd 19).',
     hints: ['Za svaki izraz provjeri: postoji li stupac stanje u trenutku kad se provjerava uvjet?'] },
 
-  { id: 'A3', s: 'A', slide: 14, type: 'fields', title: 'Cost-based ili heuristični?',
-    text: 'Za svaki opis odaberi vrstu optimizatora (slajd 14).',
+  { id: 'A3', s: 'A', slide: 20, type: 'fields', title: 'Cost-based ili heuristični?',
+    text: 'Za svaki opis odaberi vrstu optimizatora (slajd 20).',
     fields: [
       { label: 'svakom ekvivalentnom planu procijeni trošak i odabere najjeftiniji', type: 'choice', options: OPT, answer: 0 },
       { label: 'primjenjuje pravilo „selekciju izvodi što ranije”', type: 'choice', options: OPT, answer: 1 },
       { label: 'treba statistiku tablica (broj redova, histograme)', type: 'choice', options: OPT, answer: 0 },
       { label: 'brzo odlučuje, ali ne mora naći najbolji plan', type: 'choice', options: OPT, answer: 1 },
     ],
-    explain: 'Cost-based optimizator uspoređuje procijenjeni trošak planova, a za procjenu treba statistiku (slajdovi 43–44). Heuristični slijedi pravila koja obično pomažu. MySQL i PostgreSQL kombiniraju oba pristupa: heuristikama smanjuju broj planova, a među preostalima biraju po trošku.',
+    explain: 'Cost-based optimizator uspoređuje procijenjeni trošak planova, a za procjenu treba statistiku (slajdovi 54–55). Heuristični slijedi pravila koja obično pomažu. MySQL i PostgreSQL kombiniraju oba pristupa: heuristikama smanjuju broj planova, a među preostalima biraju po trošku.',
     hints: ['Koji od njih mora znati koliko redova ima tablica?'] },
 
-  { id: 'A4', s: 'A', slide: 12, type: 'sql', title: 'LIMIT i OFFSET',
+  { id: 'A4', s: 'A', slide: 14, type: 'sql', title: 'LIMIT i OFFSET',
     text: 'Predane zadaće prikazuju se po 10 na stranici, sortirane po pre_zad_id. Napiši upit koji vraća treću stranicu (pre_zad_id, zad_id, jmbag, bodovi).',
     sol: 'SELECT pre_zad_id, zad_id, jmbag, bodovi\nFROM predana_zadaca\nORDER BY pre_zad_id\nLIMIT 10 OFFSET 20;',
     expectSql: 'SELECT pre_zad_id, zad_id, jmbag, bodovi FROM predana_zadaca ORDER BY pre_zad_id LIMIT 10 OFFSET 20;', ordered: true,
@@ -1273,29 +1273,29 @@ const TASKS = [
     hints: ['Koliko redova treba preskočiti da se dođe do treće stranice?', 'ORDER BY … LIMIT broj OFFSET pomak'] },
 
   // B — selekcija i projekcija
-  { id: 'B1', s: 'B', slide: 19, star: true, type: 'fields', title: 'Trošak selekcije',
-    text: 'Tablica racun zauzima b = 10.000 blokova i sortirana je po ključu broj. Koliko blokova treba pročitati (DSC 12.3)?',
+  { id: 'B1', s: 'B', slide: 26, star: true, type: 'fields', title: 'Trošak selekcije',
+    text: 'Tablica racun zauzima b = 10.000 blokova i sortirana je po ključu broj. Koliko blokova treba pročitati (slajd 26, DSC 12.3)?',
     fields: [
       { label: 'linearno pretraživanje, uvjet stanje < 2500', type: 'num', answer: 10000, tol: 0, unit: 'blokova' },
       { label: 'linearno pretraživanje, broj = 591 (prosjek; ključ je jedinstven)', type: 'num', answer: 5000, tol: 0, unit: 'blokova' },
       { label: 'binarno pretraživanje sortirane datoteke, broj = 591: ⌈log₂ b⌉', type: 'num', answer: 14, tol: 0, unit: 'blokova' },
       { label: 'primarni B+ indeks visine h = 3, broj = 591: h + 1', type: 'num', answer: 4, tol: 0, unit: 'blokova' },
     ],
-    explain: 'Bez indeksa i bez sortiranosti po stupcu uvjeta treba pročitati sve blokove: 10.000. Za jednakost na ključu pretraga staje kod prvog pogotka, u prosjeku na pola datoteke: 5000. Binarna pretraga treba ⌈log₂ 10.000⌉ = 14 blokova, a B+ stablo h + 1 = 4 (put kroz stablo i blok sa zapisom). Održavanje sortirane datoteke je skupo (slajd 19), pa se u praksi koristi indeks.',
+    explain: 'Bez indeksa i bez sortiranosti po stupcu uvjeta treba pročitati sve blokove: 10.000. Za jednakost na ključu pretraga staje kod prvog pogotka, u prosjeku na pola datoteke: 5000. Binarna pretraga treba ⌈log₂ 10.000⌉ = 14 blokova, a B+ stablo h + 1 = 4 (put kroz stablo i blok sa zapisom). Održavanje sortirane datoteke je skupo (slajd 23), pa se u praksi koristi indeks.',
     hints: ['2¹³ = 8192, 2¹⁴ = 16.384.', 'Kod jednakosti na jedinstvenom ključu pretraga može stati kad nađe zapis.'] },
 
-  { id: 'B2', s: 'B', slide: 22, star: true, type: 'fields', title: 'Selekcija prije projekcije',
+  { id: 'B2', s: 'B', slide: 27, star: true, type: 'fields', title: 'Selekcija prije projekcije',
     text: 'Tablica racun ima 10.000 redova, a uvjet stanje < 2500 zadovoljava 30 % redova. Koliko n-torki ulazi u operaciju projekcije u planu Π[stanje](σ[stanje < 2500](racun)), a koliko u σ[stanje < 2500](Π[stanje](racun))?',
     fields: [
       { label: 'Π iznad σ (selekcija prva)', type: 'num', answer: 3000, tol: 0, unit: 'n-torki' },
       { label: 'σ iznad Π (projekcija prva)', type: 'num', answer: 10000, tol: 0, unit: 'n-torki' },
       { label: 'koji plan je u pravilu brži?', type: 'choice', options: ['selekcija prva', 'projekcija prva', 'jednako su brzi'], answer: 0 },
     ],
-    explain: 'Kad je selekcija prva, projekcija obrađuje samo 3000 redova koji su prošli uvjet; obrnuto obrađuje svih 10.000. Zato heuristika kaže „selekciju izvodi što ranije” (slajd 22). I projekcija je korisna rano, jer smanjuje širinu međurezultata, ali ne smije ukloniti stupce koje uvjet još treba.',
+    explain: 'Kad je selekcija prva, projekcija obrađuje samo 3000 redova koji su prošli uvjet; obrnuto obrađuje svih 10.000. Zato heuristika kaže „selekciju izvodi što ranije” (slajd 27). I projekcija je korisna rano, jer smanjuje širinu međurezultata, ali ne smije ukloniti stupce koje uvjet još treba.',
     hints: ['30 % od 10.000.'] },
 
-  { id: 'B3', s: 'B', slide: 21, type: 'fields', title: 'Gdje se može koristiti indeks?',
-    text: 'Na stupcu t1.a postoji indeks. Plan P1 je σ[t1.a = 5](t1 ⋈ t2), a plan P2 je σ[t1.a = 5](t1) ⋈ t2 (slajd 21).',
+  { id: 'B3', s: 'B', slide: 25, type: 'fields', title: 'Gdje se može koristiti indeks?',
+    text: 'Na stupcu t1.a postoji indeks. Plan P1 je σ[t1.a = 5](t1 ⋈ t2), a plan P2 je σ[t1.a = 5](t1) ⋈ t2 (slajd 25).',
     fields: [
       { label: 'u kojem planu selekcija može koristiti indeks na t1.a?', type: 'choice', options: ['samo u P1', 'samo u P2', 'u oba', 'ni u jednom'], answer: 1 },
       { label: 'zašto?', type: 'choice', options: ['indeks se koristi samo u čvoru koji izravno čita tablicu', 'spoj uvijek briše indekse', 'P1 nije ispravan plan'], answer: 0 },
@@ -1304,7 +1304,7 @@ const TASKS = [
     hints: ['Indeks je izgrađen nad kojom strukturom?'] },
 
   // C — sortiranje
-  { id: 'C1', s: 'C', slide: 23, star: true, type: 'fields', title: 'Sortiranje vanjskim spajanjem',
+  { id: 'C1', s: 'C', slide: 30, star: true, type: 'fields', title: 'Sortiranje vanjskim spajanjem',
     text: 'Vrijednosti 24 19 31 33 14 16 16 21 3 2 7 14 sortiraju se tako da u memoriju stanu M = 3 vrijednosti (DSC slika 12.4). U prvoj fazi stvaraju se sortirani dijelovi (runs) od po M vrijednosti, a zatim se u svakom prolazu spaja po M − 1 = 2 dijela. Laboratorij desno pokazuje sve korake.',
     fields: [
       { label: 'broj sortiranih dijelova nakon prve faze', type: 'num', answer: 4, tol: 0, unit: '' },
@@ -1314,8 +1314,8 @@ const TASKS = [
     explain: 'Prvi dijelovi su 19 24 31 | 14 16 33 | 3 16 21 | 2 7 14. Prvi prolaz spaja po dva: 14 16 19 24 31 33 i 2 3 7 14 16 21, a drugi prolaz daje cijeli sortirani niz. Broj prolaza je ⌈log_(M−1)(broj dijelova)⌉ = ⌈log₂ 4⌉ = 2.',
     hints: ['Podijeli niz u skupine po tri i sortiraj svaku.', 'Svaki prolaz smanjuje broj dijelova M − 1 puta.'] },
 
-  { id: 'C2', s: 'C', slide: 23, star: true, type: 'fields', title: 'Trošak vanjskog sortiranja',
-    text: 'Tablica zauzima b = 10.000 blokova, a za sortiranje je dostupno M = 11 blokova memorije. Prema DSC 12.4 broj dijelova je ⌈b / M⌉, broj prolaza ⌈log_(M−1)(b / M)⌉, a broj prijenosa blokova b · (2 · prolazi + 1), bez zapisivanja konačnog rezultata.',
+  { id: 'C2', s: 'C', slide: 31, star: true, type: 'fields', title: 'Trošak vanjskog sortiranja',
+    text: 'Tablica zauzima b = 10.000 blokova, a za sortiranje je dostupno M = 11 blokova memorije. Prema slajdu 31 (DSC 12.4) broj dijelova je ⌈b / M⌉, broj prolaza ⌈log_(M−1)(b / M)⌉, a broj prijenosa blokova b · (2 · prolazi + 1), bez zapisivanja konačnog rezultata.',
     fields: [
       { label: 'broj sortiranih dijelova', type: 'num', answer: 910, tol: 0, unit: '' },
       { label: 'broj prolaza spajanja', type: 'num', answer: 3, tol: 0, unit: '' },
@@ -1325,7 +1325,7 @@ const TASKS = [
     explain: '⌈10.000 / 11⌉ = 910 dijelova; spaja se po 10, pa treba ⌈log₁₀ 910⌉ = 3 prolaza (910 → 91 → 10 → 1). Prva faza čita i piše svaki blok jednom, a svaki prolaz osim zadnjeg isto: 10.000 · (2 · 3 + 1) = 70.000. Uz M = 101 nastaje 100 dijelova koji se spoje u jednom prolazu: 10.000 · 3 = 30.000. Više memorije za sortiranje (u MySQL-u sort_buffer_size) smanjuje broj prolaza.',
     hints: ['log₁₀ 910 ≈ 2,96.', 'Uz M = 101: ⌈10.000 / 101⌉ = 100 dijelova, a spaja se po 100.'] },
 
-  { id: 'C3', s: 'C', slide: 23, type: 'fields', sandbox: true, title: 'Using filesort',
+  { id: 'C3', s: 'C', slide: 53, type: 'fields', sandbox: true, title: 'Using filesort',
     text: 'Izvrši EXPLAIN SELECT * FROM datoteka ORDER BY ukupna_velicina DESC LIMIT 10; i EXPLAIN SELECT * FROM datoteka ORDER BY datoteka_id;',
     fields: [
       { label: 'Extra za ORDER BY ukupna_velicina', type: 'choice', options: EXTRA9, answer: 4 },
@@ -1336,18 +1336,18 @@ const TASKS = [
     hints: ['Pogledaj stupce type, key i Extra.'] },
 
   // D — algoritmi spajanja
-  { id: 'D1', s: 'D', slide: 26, star: true, type: 'fields', title: 'Ugniježđena petlja',
-    text: 'Primjer iz DSC 12.5: student ima n = 5000 redova u b = 100 blokova, a takes n = 10.000 redova u b = 400 blokova. U najgorem slučaju u memoriju stane jedan blok svake tablice; trošak ugniježđene petlje je n_r · b_s + b_r prijenosa blokova (r je vanjska relacija).',
+  { id: 'D1', s: 'D', slide: 41, star: true, type: 'fields', title: 'Ugniježđena petlja',
+    text: 'Primjer iz DSC 12.5 (formule na slajdu 41): student ima n = 5000 redova u b = 100 blokova, a takes n = 10.000 redova u b = 400 blokova. U najgorem slučaju u memoriju stane jedan blok svake tablice; trošak ugniježđene petlje je n_r · b_s + b_r prijenosa blokova (r je vanjska relacija).',
     fields: [
       { label: 'student vanjska', type: 'num', answer: 2000100, tol: 0, unit: 'blokova' },
       { label: 'takes vanjska', type: 'num', answer: 1000400, tol: 0, unit: 'blokova' },
       { label: 'ako manja tablica stane u memoriju', type: 'num', answer: 500, tol: 0, unit: 'blokova' },
     ],
-    explain: 'Student vanjska: 5000 · 400 + 100 = 2.000.100; takes vanjska: 10.000 · 100 + 400 = 1.000.400. Za svaki red vanjske relacije čita se cijela unutarnja (slajd 26: „skenira s jednom za svaki red u r”). Ako unutarnja relacija stane u memoriju, svaka se tablica čita jednom: 100 + 400 = 500.',
+    explain: 'Student vanjska: 5000 · 400 + 100 = 2.000.100; takes vanjska: 10.000 · 100 + 400 = 1.000.400. Za svaki red vanjske relacije čita se cijela unutarnja (slajd 33: „skenira s jednom za svaki red u r”). Ako unutarnja relacija stane u memoriju, svaka se tablica čita jednom: 100 + 400 = 500.',
     hints: ['Uvrsti u n_r · b_s + b_r; r je vanjska tablica.', 'Laboratorij računa troškove svih algoritama.'] },
 
-  { id: 'D2', s: 'D', slide: 27, star: true, type: 'fields', title: 'Blok i indeksirana petlja',
-    text: 'Iste tablice kao u D1. Blok ugniježđena petlja (DSC 12.5.2) čita unutarnju tablicu jednom za svaki blok vanjske: b_r · b_s + b_r. Indeksirana petlja (slajd 27) za svaki red vanjske tablice traži odgovarajuće redove u indeksu: b_r + n_r · c, gdje je c trošak jednog traženja.',
+  { id: 'D2', s: 'D', slide: 41, star: true, type: 'fields', title: 'Blok i indeksirana petlja',
+    text: 'Iste tablice kao u D1. Blok ugniježđena petlja (DSC 12.5.2) čita unutarnju tablicu jednom za svaki blok vanjske: b_r · b_s + b_r. Indeksirana petlja (slajd 34) za svaki red vanjske tablice traži odgovarajuće redove u indeksu: b_r + n_r · c, gdje je c trošak jednog traženja.',
     fields: [
       { label: 'blok petlja, student vanjska', type: 'num', answer: 40100, tol: 0, unit: 'blokova' },
       { label: 'indeksirana petlja, takes vanjska, B+ indeks na student.ID, c = 5', type: 'num', answer: 50400, tol: 0, unit: 'blokova' },
@@ -1355,17 +1355,17 @@ const TASKS = [
     explain: 'Blok petlja: 100 · 400 + 100 = 40.100, pedesetak puta manje od obične petlje jer se unutarnja tablica čita po bloku, a ne po redu vanjske. Indeksirana petlja: 400 + 10.000 · 5 = 50.400 (4 razine stabla + blok sa zapisom). Indeks se isplati kad vanjska tablica ima malo redova, npr. nakon selekcije.',
     hints: ['b_student = 100, b_takes = 400, n_takes = 10.000.'] },
 
-  { id: 'D3', s: 'D', slide: 31, star: true, type: 'fields', title: 'Merge i hash join',
+  { id: 'D3', s: 'D', slide: 41, star: true, type: 'fields', title: 'Merge i hash join',
     text: 'Iste tablice. Sort-merge join sortiranih tablica čita svaku jednom: b_r + b_s. Hash join bez rekurzivnog particioniranja (DSC 12.5.5) ima trošak 3(b_r + b_s) (zanemari djelomično popunjene blokove).',
     fields: [
       { label: 'merge join (tablice su već sortirane po ID)', type: 'num', answer: 500, tol: 0, unit: 'blokova' },
       { label: 'hash join', type: 'num', answer: 1500, tol: 0, unit: 'blokova' },
       { label: 'najjeftiniji od algoritama iz D1–D3 bez pretpostavke o memoriji', type: 'choice', options: ALG, answer: 3 },
     ],
-    explain: 'Sortirane tablice spajaju se jednim prolazom: 100 + 400 = 500. Hash join čita obje tablice, zapisuje particije i ponovno ih čita: 3 · 500 = 1500. Ako tablice nisu sortirane, merge joinu treba dodati trošak sortiranja (zadatak C2), pa je hash join često bolji (slajdovi 31–33).',
+    explain: 'Sortirane tablice spajaju se jednim prolazom: 100 + 400 = 500. Hash join čita obje tablice, zapisuje particije i ponovno ih čita: 3 · 500 = 1500. Ako tablice nisu sortirane, merge joinu treba dodati trošak sortiranja (zadatak C2), pa je hash join često bolji (slajdovi 38–40).',
     hints: ['Particioniranje: čitanje + pisanje; spajanje particija: još jedno čitanje.'] },
 
-  { id: 'D4', s: 'D', slide: 32, type: 'fields', title: 'Koji algoritam?',
+  { id: 'D4', s: 'D', slide: 39, type: 'fields', title: 'Koji algoritam?',
     text: 'Za svaku situaciju odaberi algoritam spajanja koji joj najbolje odgovara.',
     fields: [
       { label: 'uvjet r.a < s.b (nije jednakost), nema indeksa, tablice ne stanu u memoriju', type: 'choice', options: ALG, answer: 1 },
@@ -1376,8 +1376,8 @@ const TASKS = [
     explain: 'Hash i merge join rade samo za jednakost (equijoin), pa za r.a < s.b ostaje petlja; blok varijanta čita unutarnju tablicu po bloku vanjske. Za malu vanjsku tablicu i indeks na unutarnjoj isplati se indeksirana petlja (20 traženja). Za velike nesortirane tablice najbolji je hash join, a za sortirane merge join.',
     hints: ['Koji algoritmi trebaju uvjet jednakosti?'] },
 
-  { id: 'D5', s: 'D', slide: 34, type: 'fields', title: 'Outer join i druge operacije',
-    text: 'Slajdovi 34 i 35: koji pristup odgovara pojedinoj operaciji?',
+  { id: 'D5', s: 'D', slide: 42, type: 'fields', title: 'Outer join i druge operacije',
+    text: 'Slajdovi 42 i 43: koji pristup odgovara pojedinoj operaciji?',
     fields: [
       { label: 'najjednostavnije računa full outer join', type: 'choice', options: ALG, answer: 3 },
       { label: 'right outer join r ⟖ s izvodi se kao', type: 'choice', options: ['s ⟕ r', 'r ⟕ s', 'r ⋈ s', 'full outer join'], answer: 0 },
@@ -1387,7 +1387,7 @@ const TASKS = [
     hints: ['Zamijeni mjesta relacijama i promijeni smjer.'] },
 
   // E — plan spoja u MySQL-u
-  { id: 'E1', s: 'E', slide: 27, star: true, type: 'fields', sandbox: true, title: 'Indeksirana petlja u planu',
+  { id: 'E1', s: 'E', slide: 51, star: true, type: 'fields', sandbox: true, title: 'Indeksirana petlja u planu',
     text: "Izvrši EXPLAIN i EXPLAIN FORMAT=TREE za SELECT z.kratki_naziv, p.bodovi FROM zadaca z JOIN predana_zadaca p ON p.zad_id = z.zad_id WHERE z.kolegij = 'BP2';",
     fields: [
       { label: 'algoritam spajanja (prvi redak FORMAT=TREE)', type: 'choice', options: TREE, answer: 0 },
@@ -1395,11 +1395,11 @@ const TASKS = [
       { label: 'key za p', type: 'text', answer: 'zad_id' },
       { label: 'procijenjeni rows za p (po jednoj zadaći)', type: 'num', answer: 60, tol: 0, unit: '' },
     ],
-    explain: 'Prvo se čita zadaca (scan s filtrom kolegij = BP2), a za svaku zadaću predaje se traže u indeksu zad_id, koji je nastao uz strani ključ: Nested loop inner join s Index lookup. To je ugniježđena petlja s indeksom sa slajda 27; oko 2410 / 40 ≈ 60 predaja po zadaći.',
+    explain: 'Prvo se čita zadaca (scan s filtrom kolegij = BP2), a za svaku zadaću predaje se traže u indeksu zad_id, koji je nastao uz strani ključ: Nested loop inner join s Index lookup. To je ugniježđena petlja s indeksom sa slajda 34; oko 2410 / 40 ≈ 60 predaja po zadaći.',
     note: 'Vježbaonica u FORMAT=TREE ne prikazuje trošak (cost), nego samo procjenu broja redova.',
     hints: ['U tabličnom planu vanjska tablica je u prvom retku.', 'EXPLAIN FORMAT=TREE SELECT …'] },
 
-  { id: 'E2', s: 'E', slide: 29, star: true, type: 'fields', sandbox: true, title: 'Spoj bez indeksa',
+  { id: 'E2', s: 'E', slide: 52, star: true, type: 'fields', sandbox: true, title: 'Spoj bez indeksa',
     text: 'Tablica log_pristupa uvezena je iz e-učenja i nema nijedan indeks, a ni student.korisnicko_ime nije indeksiran. Izvrši EXPLAIN i EXPLAIN FORMAT=TREE za SELECT s.prezime, l.vrijeme FROM log_pristupa l JOIN student s ON s.korisnicko_ime = l.korisnik;',
     fields: [
       { label: 'type za l', type: 'choice', options: TIP, answer: 0 },
@@ -1407,11 +1407,11 @@ const TASKS = [
       { label: 'algoritam spajanja (FORMAT=TREE)', type: 'choice', options: TREE, answer: 1 },
       { label: 'od koje tablice se gradi hash tablica (alias)?', type: 'text', answer: 's' },
     ],
-    explain: 'Bez indeksa MySQL (od 8.0.18) koristi hash join: manju tablicu student (300 redova) učita u hash tablicu u memoriji (čvor Hash), a zatim jednom pročita log_pristupa i za svaki red traži par u hash tablici. U tabličnom planu to je Using join buffer (hash join). Starije verzije ovdje su koristile blok ugniježđenu petlju (Block Nested Loop, slajd 41).',
+    explain: 'Bez indeksa MySQL (od 8.0.18) koristi hash join: manju tablicu student (300 redova) učita u hash tablicu u memoriji (čvor Hash), a zatim jednom pročita log_pristupa i za svaki red traži par u hash tablici. U tabličnom planu to je Using join buffer (hash join). Starije verzije ovdje su koristile blok ugniježđenu petlju (Block Nested Loop, slajd 49).',
     note: 'Ako si već riješio E3, tvoja kopija baze ima indeks idx_korisnik i plan je drugačiji. Gumb „Vrati bazu” vraća početno stanje.',
     hints: ['U FORMAT=TREE potraži čvor Hash: ispod njega je tablica od koje se gradi hash tablica.'] },
 
-  { id: 'E3', s: 'E', slide: 36, star: true, type: 'sql', title: 'Indeks mijenja algoritam',
+  { id: 'E3', s: 'E', slide: 51, star: true, type: 'sql', title: 'Indeks mijenja algoritam',
     text: 'Stvori indeks idx_korisnik na stupcu korisnicko_ime tablice student, a zatim ponovo izvrši EXPLAIN FORMAT=TREE za upit iz E2.',
     sol: 'CREATE INDEX idx_korisnik ON student (korisnicko_ime);',
     tests: [
@@ -1421,25 +1421,25 @@ const TASKS = [
     explain: 'S indeksom optimizator bira indeksiranu ugniježđenu petlju: čita log_pristupa (5000 redova) i za svaki red traži studenta u indeksu (Index lookup on s using idx_korisnik). Za ovakav upit, koji ionako čita cijeli dnevnik, hash join je također dobar; indeks najviše pomaže kad se dnevnik prethodno filtrira (npr. po vremenu).',
     hints: ['CREATE INDEX ime ON tablica (stupac);'] },
 
-  { id: 'E4', s: 'E', slide: 35, type: 'fields', sandbox: true, title: 'Grupiranje',
+  { id: 'E4', s: 'E', slide: 53, type: 'fields', sandbox: true, title: 'Grupiranje',
     text: 'Izvrši EXPLAIN za SELECT jmbag, COUNT(*) FROM predana_zadaca GROUP BY jmbag; i za SELECT bodovi, COUNT(*) FROM predana_zadaca GROUP BY bodovi;',
     fields: [
       { label: 'Extra za GROUP BY jmbag', type: 'choice', options: EXTRA9, answer: 2 },
       { label: 'key za GROUP BY jmbag', type: 'text', answer: 'jmbag' },
       { label: 'Extra za GROUP BY bodovi', type: 'choice', options: EXTRA9, answer: 3 },
     ],
-    explain: 'Indeks jmbag (uz strani ključ) već je sortiran po jmbag-u, pa su redovi iste grupe susjedni i COUNT(*) se računa jednim prolazom kroz indeks (Using index, pokrivajući indeks). Za bodovi indeksa nema: MySQL grupe skuplja u privremenoj tablici (Using temporary), što u FORMAT=TREE piše kao Aggregate using temporary table (slajd 35).',
+    explain: 'Indeks jmbag (uz strani ključ) već je sortiran po jmbag-u, pa su redovi iste grupe susjedni i COUNT(*) se računa jednim prolazom kroz indeks (Using index, pokrivajući indeks). Za bodovi indeksa nema: MySQL grupe skuplja u privremenoj tablici (Using temporary), što u FORMAT=TREE piše kao Aggregate using temporary table (slajdovi 43 i 53).',
     hints: ['Je li tablica već sortirana po stupcu grupiranja?'] },
 
-  { id: 'E5', s: 'E', slide: 39, type: 'sql', title: 'Upit sa slajda 39 bez NATURAL JOIN',
-    text: 'Prepiši upit sa slajda 39 (prosječna veličina zadnje predaje po zadaći) tako da sve spojeve napišeš s JOIN … ON ili JOIN … USING, bez NATURAL JOIN. Rezultat mora ostati isti.',
+  { id: 'E5', s: 'E', slide: 47, type: 'sql', title: 'Upit sa slajda 47 bez NATURAL JOIN',
+    text: 'Prepiši upit sa slajda 47 (prosječna veličina zadnje predaje po zadaći) tako da sve spojeve napišeš s JOIN … ON ili JOIN … USING, bez NATURAL JOIN. Rezultat mora ostati isti.',
     sol: 'SELECT z.kratki_naziv,\n       AVG(d.ukupna_velicina) AS prosjecna_zadnja_velicina_zadace\nFROM zadaca z\n  JOIN predana_zadaca p ON p.zad_id = z.zad_id\n  JOIN (SELECT pre_zad_id, MAX(datum_predaje) AS datum_predaje\n        FROM datoteka GROUP BY pre_zad_id) AS zadnja\n    ON zadnja.pre_zad_id = p.pre_zad_id\n  JOIN datoteka d ON d.pre_zad_id = zadnja.pre_zad_id\n                 AND d.datum_predaje = zadnja.datum_predaje\nGROUP BY z.kratki_naziv;',
     expectSql: 'SELECT kratki_naziv, AVG(zadnja_velicina_zadace) AS prosjecna_zadnja_velicina_zadace FROM zadaca NATURAL JOIN predana_zadaca NATURAL JOIN (SELECT pre_zad_id, ukupna_velicina AS zadnja_velicina_zadace FROM datoteka NATURAL JOIN (SELECT pre_zad_id, MAX(datum_predaje) AS datum_predaje FROM datoteka GROUP BY pre_zad_id) AS datum_zadnje_predaje) AS velicina_zadnje_predaje GROUP BY kratki_naziv;',
     forbid: '\\bNATURAL\\b', forbidMsg: 'Upit još sadrži NATURAL JOIN. Napiši uvjete spajanja eksplicitno (JOIN … ON ili JOIN … USING).',
-    explain: 'NATURAL JOIN spaja po svim stupcima istog imena, pa se upit tiho promijeni kad se tablici doda stupac istog imena (npr. datum_predaje u predana_zadaca). Eksplicitni uvjeti to sprječavaju i optimizatoru i čitatelju jasno pokazuju stupce spoja. Izvedena tablica zadnja ima jedan red po predaji; u MySQL-u se materijalizira i dobiva automatski indeks <auto_key0> (slajd 41).',
+    explain: 'NATURAL JOIN spaja po svim stupcima istog imena, pa se upit tiho promijeni kad se tablici doda stupac istog imena (npr. datum_predaje u predana_zadaca). Eksplicitni uvjeti to sprječavaju i optimizatoru i čitatelju jasno pokazuju stupce spoja. Izvedena tablica zadnja ima jedan red po predaji; u MySQL-u se materijalizira i dobiva automatski indeks <auto_key0> (slajd 49).',
     hints: ['Izvedena tablica s MAX(datum_predaje) po pre_zad_id ostaje ista.', 'Datoteku zadnje predaje nađi spajanjem po pre_zad_id i datum_predaje.'] },
 
-  { id: 'E6', s: 'E', slide: 41, type: 'fields', sandbox: true, title: 'Spoj triju tablica',
+  { id: 'E6', s: 'E', slide: 49, type: 'fields', sandbox: true, title: 'Spoj triju tablica',
     text: 'Izvrši EXPLAIN SELECT z.kratki_naziv, AVG(d.ukupna_velicina) FROM zadaca z JOIN predana_zadaca p ON p.zad_id = z.zad_id JOIN datoteka d ON d.pre_zad_id = p.pre_zad_id GROUP BY z.kratki_naziv;',
     fields: [
       { label: 'broj redaka plana', type: 'num', answer: 3, tol: 0, unit: '' },
@@ -1447,30 +1447,30 @@ const TASKS = [
       { label: 'type za d', type: 'choice', options: TIP, answer: 3 },
       { label: 'Extra za z', type: 'choice', options: EXTRA9, answer: 3 },
     ],
-    explain: 'Plan je lijevo-duboko stablo: zadaca se čita scanom, predaje indeksom zad_id, a datoteke indeksom pre_zad_id (ref). Za p je indeks pokrivajući (Using index), jer upit iz p treba samo zad_id i pre_zad_id, a InnoDB uz svaki ključ sekundarnog indeksa sprema primarni ključ. Grupiranje po kratki_naziv traži privremenu tablicu, što se prikazuje u retku prve tablice. Usporedi sa slajdom 41.',
+    explain: 'Plan je lijevo-duboko stablo: zadaca se čita scanom, predaje indeksom zad_id, a datoteke indeksom pre_zad_id (ref). Za p je indeks pokrivajući (Using index), jer upit iz p treba samo zad_id i pre_zad_id, a InnoDB uz svaki ključ sekundarnog indeksa sprema primarni ključ. Grupiranje po kratki_naziv traži privremenu tablicu, što se prikazuje u retku prve tablice. Usporedi sa slajdom 49.',
     hints: ['Svaki redak plana je jedna tablica.', 'EXPLAIN FORMAT=TREE pokazuje dvije ugniježđene petlje.'] },
 
   // F — statistike
-  { id: 'F1', s: 'F', slide: 44, type: 'sql', title: 'ANALYZE TABLE',
-    text: 'Osvježi statistiku tablica zadaca, predana_zadaca i datoteka jednom naredbom (slajd 44).',
+  { id: 'F1', s: 'F', slide: 55, type: 'sql', title: 'ANALYZE TABLE',
+    text: 'Osvježi statistiku tablica zadaca, predana_zadaca i datoteka jednom naredbom (slajd 55).',
     sol: 'ANALYZE TABLE zadaca, predana_zadaca, datoteka;',
     expectSql: 'ANALYZE TABLE zadaca, predana_zadaca, datoteka;',
     expectMsg: 'Rezultat se ne slaže: naredba treba vratiti po jedan redak sa statusom OK za svaku od tri tablice.',
     explain: 'ANALYZE TABLE ponovo procjenjuje kardinalnost indeksa (broj različitih vrijednosti), koju optimizator koristi za procjenu stupca rows. InnoDB to radi na uzorku stranica, pa je naredba brza i ne blokira tablicu dugo. U PostgreSQL-u isto radi ANALYZE ili VACUUM ANALYZE.',
     hints: ['Tablice se navode odvojene zarezom.'] },
 
-  { id: 'F2', s: 'F', slide: 43, star: true, type: 'fields', sandbox: true, title: 'Histogram',
+  { id: 'F2', s: 'F', slide: 56, star: true, type: 'fields', sandbox: true, title: 'Histogram',
     text: 'Izvrši EXPLAIN SELECT * FROM datoteka WHERE ukupna_velicina > 900000; zatim ANALYZE TABLE datoteka UPDATE HISTOGRAM ON ukupna_velicina; i ponovo isti EXPLAIN.',
     fields: [
       { label: 'filtered prije histograma', type: 'num', answer: 33.33, tol: 0.005, unit: '%' },
       { label: 'filtered nakon histograma', type: 'num', answer: 'calc', calc: 'SELECT ROUND(100.0 * SUM(ukupna_velicina > 900000) / COUNT(*), 2) FROM datoteka', tol: 0.005, unit: '%' },
       { label: 'što se promijenilo?', type: 'choice', options: ['samo procjena filtered; tablica se i dalje čita scanom', 'plan sada koristi indeks', 'upit vraća druge retke'], answer: 0 },
     ],
-    explain: 'Bez statistike za stupac MySQL za uvjet > pretpostavlja trećinu redova. Histogram (MySQL 8, slajd 43) opisuje raspodjelu vrijednosti, pa je procjena točna (oko 9 % datoteka veće je od 900.000 B). Histogram nije indeks: ne ubrzava čitanje, ali bolja procjena pomaže optimizatoru pri izboru redoslijeda i algoritma spajanja.',
+    explain: 'Bez statistike za stupac MySQL za uvjet > pretpostavlja trećinu redova. Histogram (MySQL 8, slajd 56) opisuje raspodjelu vrijednosti, pa je procjena točna (oko 9 % datoteka veće je od 900.000 B). Histogram nije indeks: ne ubrzava čitanje, ali bolja procjena pomaže optimizatoru pri izboru redoslijeda i algoritma spajanja.',
     hints: ['Naredbe možeš izvršiti zajedno, odvojene točkom sa zarezom.'] },
 
-  { id: 'F3', s: 'F', slide: 43, type: 'multi', title: 'Što vrijedi za statistiku?',
-    text: 'Odaberi točne tvrdnje (slajdovi 43–44).',
+  { id: 'F3', s: 'F', slide: 54, type: 'multi', title: 'Što vrijedi za statistiku?',
+    text: 'Odaberi točne tvrdnje (slajdovi 54–55).',
     options: ['optimizator procjenjuje trošak plana iz statistike tablica', 'MySQL InnoDB statistiku računa na uzorku stranica', 'statistika se uvijek ažurira odmah nakon svake promjene podataka', 'zastarjela statistika može dovesti do lošeg plana', 'histogram ubrzava pretraživanje kao indeks', 'u PostgreSQL-u statistiku osvježava naredba ANALYZE (ili VACUUM ANALYZE)'],
     answer: [0, 1, 3, 5],
     explain: 'Statistika je procjena: InnoDB je računa na uzorku i osvježava je automatski tek nakon većih promjena (oko 10 % redova), pa nakon masovnog unosa vrijedi pokrenuti ANALYZE TABLE. Histogram mijenja samo procjenu, ne način čitanja. PostgreSQL ima ANALYZE, a VACUUM ANALYZE uz to čisti mrtve retke.',
@@ -1668,9 +1668,9 @@ const TASKS = [
     const sOut = h('div', { id: 'selOut' });
     const jBox = h('div', { id: 'joinBox' });
     b.append(h('p', { class: 'lab-p' }, 'Procjena broja prijenosa blokova prema DSC-u (poglavlje 12). Mijenjaj vrijednosti; r je vanjska relacija.'),
-      h('h5', { class: 'lab-h' }, 'Selekcija (slajd 19)'),
+      h('h5', { class: 'lab-h' }, 'Selekcija (slajd 26)'),
       h('div', { class: 'lgrid' }, inp('sB', '10.000', 'blokova tablice b'), inp('sH', '3', 'visina B+ stabla h')), sOut,
-      h('h5', { class: 'lab-h' }, 'Spajanje r ⋈ s (slajdovi 25–33)'),
+      h('h5', { class: 'lab-h' }, 'Spajanje r ⋈ s (slajdovi 32–41)'),
       h('div', { class: 'lgrid' }, inp('jNr', '5000', 'n_r (redova)'), inp('jBr', '100', 'b_r (blokova)'), inp('jNs', '10.000', 'n_s (redova)'), inp('jBs', '400', 'b_s (blokova)'), inp('jC', '5', 'c (traženje u indeksu)')),
       h('div', { class: 'lrow' }, h('button', { class: 'btn', id: 'jSwap', onclick: () => { const v = id => $(id).value; const [a, b2, c, d] = ['jNr', 'jBr', 'jNs', 'jBs'].map(v); $('jNr').value = c; $('jBr').value = d; $('jNs').value = a; $('jBs').value = b2; calc(); } }, 'Zamijeni r i s'),
         h('button', { class: 'btn', onclick: () => { $('jNr').value = '5000'; $('jBr').value = '100'; $('jNs').value = '10.000'; $('jBs').value = '400'; $('jC').value = '5'; calc(); } }, 'Primjer iz DSC-a (student, takes)')),
@@ -1687,12 +1687,12 @@ const TASKS = [
       jBox.innerHTML = '';
       if ([nr, br, ns, bs, c].some(x => !(x > 0))) { jBox.append(h('p', { class: 'lab-p' }, 'Upiši pozitivne brojeve.')); return; }
       const rows = [
-        ['ugniježđena petlja', 'n_r · b_s + b_r', nr * bs + br, 'slajd 26'],
+        ['ugniježđena petlja', 'n_r · b_s + b_r', nr * bs + br, 'slajd 33'],
         ['… manja tablica u memoriji', 'b_r + b_s', br + bs, 'najbolji slučaj'],
         ['blok ugniježđena petlja', 'b_r · b_s + b_r', br * bs + br, 'DSC 12.5.2'],
-        ['petlja s indeksom na s', 'b_r + n_r · c', br + nr * c, 'slajd 27'],
-        ['sort-merge (sortirane)', 'b_r + b_s', br + bs, 'slajd 31'],
-        ['hash join', '3(b_r + b_s)', 3 * (br + bs), 'slajdovi 32–33'],
+        ['petlja s indeksom na s', 'b_r + n_r · c', br + nr * c, 'slajd 34'],
+        ['sort-merge (sortirane)', 'b_r + b_s', br + bs, 'slajd 38'],
+        ['hash join', '3(b_r + b_s)', 3 * (br + bs), 'slajdovi 39–40'],
       ];
       const max = Math.max(...rows.map(r => r[2])), min = Math.min(...rows.filter((r, i) => i !== 1).map(r => r[2]));
       jBox.append(h('table', { class: 'lt' }, h('thead', {}, h('tr', {}, h('th', {}, 'algoritam'), h('th', {}, 'formula'), h('th', { class: 'num' }, 'blokova'))),
@@ -1704,7 +1704,7 @@ const TASKS = [
     b.querySelectorAll('input').forEach(x => x.addEventListener('input', calc)); calc();
   };
 
-  // Vanjsko sortiranje spajanjem (DSC 12.4, slajd 23)
+  // Vanjsko sortiranje spajanjem (DSC 12.4, slajdovi 30–31)
   LAB.sort = b => {
     const out = h('div', { id: 'sortOut', class: 'sortsim' });
     const fOut = h('pre', { class: 'lab-out mono', id: 'sortF' });
@@ -1747,7 +1747,7 @@ const TASKS = [
 
   // Plan izvođenja
   const TYPE = { const: 'najviše jedan red, preko primarnog ili jedinstvenog ključa; baza ga pročita već pri planiranju', eq_ref: 'za svaki red prethodne tablice točno jedan red, preko primarnog ili jedinstvenog ključa', ref: 'svi redovi s istom vrijednošću ključa, preko indeksa koji nije jedinstven', range: 'raspon iz indeksa (>, <, BETWEEN, IN, LIKE \'abc%\')', index: 'čita se cijeli indeks umjesto tablice', ALL: 'scan cijele tablice: čita se svaki red' };
-  const EXTRA = { 'Using where': 'uvjet se provjerava na pročitanim redovima', 'Using index': 'pokrivajući indeks: tablica se ne čita', 'Using index condition': 'dio uvjeta provjerava se već u indeksu', 'Using filesort': 'rezultat se dodatno sortira', 'Using temporary': 'za grupiranje se stvara privremena tablica', 'Using join buffer (hash join)': 'spoj bez indeksa: hash join (slajdovi 32–33)', 'Using join buffer (Block Nested Loop)': 'blok ugniježđena petlja (MySQL prije 8.0.20)', 'no matching row in const table': 'traženi red ne postoji, tablica se ne čita' };
+  const EXTRA = { 'Using where': 'uvjet se provjerava na pročitanim redovima', 'Using index': 'pokrivajući indeks: tablica se ne čita', 'Using index condition': 'dio uvjeta provjerava se već u indeksu', 'Using filesort': 'rezultat se dodatno sortira', 'Using temporary': 'za grupiranje se stvara privremena tablica', 'Using join buffer (hash join)': 'spoj bez indeksa: hash join (slajdovi 39–40)', 'Using join buffer (Block Nested Loop)': 'blok ugniježđena petlja (MySQL prije 8.0.20)', 'no matching row in const table': 'traženi red ne postoji, tablica se ne čita' };
   LAB.plan = b => { b.append(h('p', { class: 'lab-p' }, 'Nakon svake naredbe EXPLAIN ovdje je plan objašnjen riječima: kako se čita svaka tablica i kojim se algoritmom spaja s prethodnima. EXPLAIN FORMAT=TREE prikazuje isti plan kao stablo operacija.'), h('div', { id: 'planBox' })); drawPlan(); };
   function drawPlan() {
     const box = $('planBox'); if (!box) return; box.innerHTML = '';
@@ -1763,7 +1763,7 @@ const TASKS = [
         const pct = Math.max(1, Math.round(100 * Math.min(p.rows, p.N) / Math.max(1, p.N)));
         box.append(h('div', { class: 'pstep' },
           h('div', { class: 'phead' }, h('b', {}, `${k + 1}. ${p.alias}`), h('code', { class: 'ptype t-' + p.type }, p.type), p.key ? h('code', {}, p.key) : h('span', { class: 'muted' }, 'bez indeksa')),
-          k ? h('p', { class: 'palg' }, '⋈ ', h('b', {}, p.hj ? 'hash join' : p.key ? 'ugniježđena petlja s indeksom' : 'blok ugniježđena petlja'), p.hj ? ' (slajdovi 32–33): prethodne tablice idu u hash tablicu, ova se čita jednom' : p.key ? ` (slajd 27): za svaki prethodni red traži se u indeksu ${p.key}` : ' (slajd 26)') : null,
+          k ? h('p', { class: 'palg' }, '⋈ ', h('b', {}, p.hj ? 'hash join' : p.key ? 'ugniježđena petlja s indeksom' : 'blok ugniježđena petlja'), p.hj ? ' (slajdovi 39–40): prethodne tablice idu u hash tablicu, ova se čita jednom' : p.key ? ` (slajd 34): za svaki prethodni red traži se u indeksu ${p.key}` : ' (slajd 33)') : null,
           h('p', {}, TYPE[p.type] + '.'),
           h('div', { class: 'pbar', title: `${p.rows} od ${p.N} redova` }, h('i', { style: `width:${pct}%` })),
           h('p', { class: 'small2' }, `${k ? 'po redu prethodne tablice: ' : ''}čita ${p.rows} od ${p.N} redova${p.filtered < 100 ? `, a uvjet prolazi oko ${p.filtered.toFixed(2)} %` : ''}`),

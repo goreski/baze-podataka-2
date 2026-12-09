@@ -666,13 +666,13 @@ INSERT INTO predaje VALUES
 `;
 
 const SECTIONS = [
-  { id: 'A', title: 'Mediji za pohranu', slides: '10–17', lab: 'mediji' },
-  { id: 'B', title: 'Pouzdanost diskova', slides: '20–21', lab: 'pouzdanost' },
-  { id: 'C', title: 'RAID', slides: '22–27', lab: 'raid' },
-  { id: 'D', title: 'Zapisi fiksne veličine', slides: '31–37', lab: 'fiksni' },
-  { id: 'E', title: 'Zapisi varijabilne veličine', slides: '38–41', lab: 'varijabilni' },
-  { id: 'F', title: 'Organizacija i katalog', slides: '42–46', lab: 'katalog' },
-  { id: 'G', title: 'Buffer baze podataka', slides: '47–48', lab: 'buffer' },
+  { id: 'A', title: 'Mediji za pohranu', slides: '12–20', lab: 'mediji' },
+  { id: 'B', title: 'Pouzdanost diskova', slides: '23–24', lab: 'pouzdanost' },
+  { id: 'C', title: 'RAID', slides: '25–31', lab: 'raid' },
+  { id: 'D', title: 'Zapisi fiksne veličine', slides: '35–42', lab: 'fiksni' },
+  { id: 'E', title: 'Zapisi varijabilne veličine', slides: '43–47', lab: 'varijabilni' },
+  { id: 'F', title: 'Organizacija i katalog', slides: '48–54', lab: 'katalog' },
+  { id: 'G', title: 'Buffer baze podataka', slides: '55–57', lab: 'buffer' },
 ];
 
 const ORG = ['organizacija pomoću hrpe (heap)', 'sekvencijalna', 'višetablična (clustering)', 'B+ stablo', 'hash'];
@@ -681,21 +681,21 @@ const RAZ = ['primarna', 'sekundarna', 'tercijarna'];
 
 const TASKS = [
   // A — mediji
-  { id: 'A1', s: 'A', slide: 17, star: true, type: 'order', title: 'Hijerarhija medija',
+  { id: 'A1', s: 'A', slide: 19, star: true, type: 'order', title: 'Hijerarhija medija',
     text: 'Poredaj medije od najbržeg i najskupljeg po bajtu (vrh hijerarhije) do najsporijeg i najjeftinijeg.',
     items: ['cache', 'glavna memorija', 'flash memorija (SSD)', 'magnetni disk', 'optički disk', 'magnetna traka'],
-    explain: 'Hijerarhija sa slajda 17 (DSC slika 10.1): cache → glavna memorija → flash memorija → magnetni disk → optički disk → magnetna traka. Prema vrhu raste brzina i cijena po bajtu, a prema dnu kapacitet.',
-    hints: ['Najbrži je medij na samom procesoru (slajd 11).', 'Na dnu je medij sa sekvencijalnim pristupom koji se koristi za arhive (slajd 16).'] },
+    explain: 'Hijerarhija sa slajda 19 (DSC slika 10.1): cache → glavna memorija → flash memorija → magnetni disk → optički disk → magnetna traka. Prema vrhu raste brzina i cijena po bajtu, a prema dnu kapacitet.',
+    hints: ['Najbrži je medij na samom procesoru (slajd 13).', 'Na dnu je medij sa sekvencijalnim pristupom koji se koristi za arhive (slajd 18).'] },
 
-  { id: 'A2', s: 'A', slide: 12, star: true, type: 'multi', title: 'Nestalna i stalna pohrana',
+  { id: 'A2', s: 'A', slide: 14, star: true, type: 'multi', title: 'Nestalna i stalna pohrana',
     text: 'Označi sve medije koji su stalna pohrana (engl. non-volatile): podaci ostaju sačuvani nakon nestanka struje ili pada sustava.',
     options: ['cache', 'glavna memorija (RAM)', 'flash memorija (SSD, USB)', 'magnetni disk', 'optički disk', 'magnetna traka'],
     answer: [2, 3, 4, 5],
-    explain: 'Nestalni (volatile) su cache i glavna memorija: njihov se sadržaj gubi kad nestane struje (slajd 12). Flash, magnetni disk, optički mediji i trake su stalna pohrana (slajdovi 13–16).',
-    hints: ['Slajd 12: kako se zove glavna memorija i zašto?'] },
+    explain: 'Nestalni (volatile) su cache i glavna memorija: njihov se sadržaj gubi kad nestane struje (slajd 14). Flash, magnetni disk, optički mediji i trake su stalna pohrana (slajdovi 15–18).',
+    hints: ['Slajd 14: kako se zove glavna memorija i zašto?'] },
 
-  { id: 'A3', s: 'A', slide: 17, type: 'fields', title: 'Primarna, sekundarna, tercijarna',
-    text: 'Za svaki medij odaberi razinu pohrane sa slajda 17.',
+  { id: 'A3', s: 'A', slide: 19, type: 'fields', title: 'Primarna, sekundarna, tercijarna',
+    text: 'Za svaki medij odaberi razinu pohrane sa slajda 19.',
     fields: [
       { label: 'cache', type: 'choice', options: RAZ, answer: 0 },
       { label: 'glavna memorija', type: 'choice', options: RAZ, answer: 0 },
@@ -705,9 +705,9 @@ const TASKS = [
       { label: 'magnetna traka', type: 'choice', options: RAZ, answer: 2 },
     ],
     explain: 'Primarna pohrana su najbrži, nestalni mediji (cache, glavna memorija). Sekundarna (online) su flash i magnetni disk. Tercijarna (offline) su optički diskovi i trake, koji se koriste za arhive i sigurnosne kopije.',
-    hints: ['Na slajdu 17 strelice dijele hijerarhiju na tri dijela: prva dva medija, sljedeća dva i zadnja dva.'] },
+    hints: ['Na slajdu 19 strelice dijele hijerarhiju na tri dijela: prva dva medija, sljedeća dva i zadnja dva.'] },
 
-  { id: 'A4', s: 'A', slide: 16, type: 'fields', title: 'Koji medij za koju namjenu?',
+  { id: 'A4', s: 'A', slide: 18, type: 'fields', title: 'Koji medij za koju namjenu?',
     text: 'Za svaku situaciju odaberi najprikladniji medij.',
     fields: [
       { label: 'banka mora 10 godina čuvati zapise transakcija koji se gotovo nikad ne čitaju', type: 'choice', options: ['glavna memorija', 'SSD', 'magnetni disk', 'magnetna traka'], answer: 3 },
@@ -715,30 +715,30 @@ const TASKS = [
       { label: 'velika količina podataka koja se čita rijetko, ali mora biti odmah dostupna, uz što nižu cijenu', type: 'choice', options: ['glavna memorija', 'SSD', 'magnetni disk', 'magnetna traka'], answer: 2 },
       { label: 'koji od ovih medija ima sekvencijalni pristup?', type: 'choice', options: ['SSD', 'magnetni disk', 'magnetna traka', 'optički disk'], answer: 2 },
     ],
-    explain: 'Trake su jeftine i pouzdane, ali sekvencijalne, pa služe za arhive (slajd 16). SSD nema mehaničkih dijelova pa je najbrži za nasumični pristup. Magnetni disk je najjeftiniji medij s direktnim pristupom (slajd 14).',
-    hints: ['Slajd 16: pohrana sekvencijalnog i direktnog pristupa.'] },
+    explain: 'Trake su jeftine i pouzdane, ali sekvencijalne, pa služe za arhive (slajd 18). SSD nema mehaničkih dijelova pa je najbrži za nasumični pristup. Magnetni disk je najjeftiniji medij s direktnim pristupom (slajd 16).',
+    hints: ['Slajd 18: pohrana sekvencijalnog i direktnog pristupa.'] },
 
   // B — pouzdanost
-  { id: 'B1', s: 'B', slide: 20, star: true, type: 'fields', title: 'Kvar jednog od N diskova',
-    text: 'Srednje vrijeme do kvara (MTTF) jednog diska je 100.000 sati. Sustav ima 100 diskova. Koliko je srednje vrijeme do kvara nekog od diskova?',
+  { id: 'B1', s: 'B', slide: 23, star: true, type: 'fields', title: 'Kvar jednog od N diskova',
+    text: 'Srednje vrijeme do kvara (MTTF) jednog diska je 500.000 sati. Sustav ima 200 diskova. Koliko je srednje vrijeme do kvara nekog od diskova?',
     fields: [
-      { label: 'u satima', type: 'num', answer: 1000, tol: 0.5, unit: 'h' },
-      { label: 'u danima (zaokruži na cijeli broj)', type: 'num', answer: 41.67, tol: 0.7, unit: 'dana' },
+      { label: 'u satima', type: 'num', answer: 2500, tol: 0.5, unit: 'h' },
+      { label: 'u danima (zaokruži na cijeli broj)', type: 'num', answer: 104.17, tol: 0.7, unit: 'dana' },
     ],
-    explain: 'MTTF niza = MTTF diska / N = 100.000 / 100 = 1000 sati = 1000 / 24 ≈ 42 dana (slajd 20).',
+    explain: 'MTTF niza = MTTF diska / N = 500.000 / 200 = 2500 sati = 2500 / 24 ≈ 104 dana (slajd 23).',
     hints: ['Što je više diskova, to je veća vjerojatnost da se jedan od njih pokvari: podijeli MTTF s brojem diskova.'] },
 
-  { id: 'B2', s: 'B', slide: 21, star: true, type: 'fields', title: 'Zrcaljeni diskovi',
-    text: 'Dva diska su zrcaljena. MTTF svakog diska je 100.000 sati, a srednje vrijeme popravka (MTTR) 10 sati. Koliko je srednje vrijeme do gubitka podataka (SVG)?',
-    note: 'SVG = MTTF² / (2 · MTTR), uz pretpostavku da su kvarovi neovisni. Broj možeš upisati i kao 5e8.',
+  { id: 'B2', s: 'B', slide: 24, star: true, type: 'fields', title: 'Zrcaljeni diskovi',
+    text: 'Dva diska su zrcaljena. MTTF svakog diska je 200.000 sati, a srednje vrijeme popravka (MTTR) 8 sati. Koliko je srednje vrijeme do gubitka podataka (SVG)?',
+    note: 'SVG = MTTF² / (2 · MTTR), uz pretpostavku da su kvarovi neovisni. Broj možeš upisati i kao 2.5e9.',
     fields: [
-      { label: 'u satima', type: 'num', answer: 5e8, rel: 0.01, unit: 'h' },
-      { label: 'u godinama (1 godina = 8760 h)', type: 'num', answer: 57077, rel: 0.01, unit: 'god.' },
+      { label: 'u satima', type: 'num', answer: 2.5e9, rel: 0.01, unit: 'h' },
+      { label: 'u godinama (1 godina = 8760 h)', type: 'num', answer: 285388, rel: 0.01, unit: 'god.' },
     ],
-    explain: 'SVG = 100.000² / (2 · 10) = 10¹⁰ / 20 = 5 · 10⁸ sati; 5 · 10⁸ / 8760 ≈ 57.000 godina (slajd 21). U praksi kvarovi nisu neovisni, pa realni sustavi postižu 55–110 godina.',
-    hints: ['Podaci se gube samo ako se drugi disk pokvari dok se prvi popravlja.', '100.000² = 10.000.000.000 (10¹⁰).'] },
+    explain: 'SVG = 200.000² / (2 · 8) = 4 · 10¹⁰ / 16 = 2,5 · 10⁹ sati; 2,5 · 10⁹ / 8760 ≈ 285.000 godina (slajd 24). U praksi kvarovi nisu neovisni, pa realni sustavi postižu 55–110 godina.',
+    hints: ['Podaci se gube samo ako se drugi disk pokvari dok se prvi popravlja.', '200.000² = 40.000.000.000 (4 · 10¹⁰).'] },
 
-  { id: 'B3', s: 'B', slide: 21, type: 'fields', title: 'Brži popravak',
+  { id: 'B3', s: 'B', slide: 24, type: 'fields', title: 'Brži popravak',
     text: 'Zrcaljeni par ima MTTF diska 1.000.000 sati. Vrijeme popravka (zamjena diska i kopiranje podataka) smanji se s 24 na 6 sati. Koliko puta se poveća SVG? Koliki je novi SVG u godinama?',
     fields: [
       { label: 'SVG se poveća (puta)', type: 'num', answer: 4, tol: 0.01, unit: '×' },
@@ -748,42 +748,42 @@ const TASKS = [
     hints: ['U formuli MTTF² / (2 · MTTR) mijenja se samo nazivnik.'] },
 
   // C — RAID
-  { id: 'C1', s: 'C', slide: 23, star: true, type: 'fields', title: 'Paritetni blok',
+  { id: 'C1', s: 'C', slide: 26, star: true, type: 'fields', title: 'Paritetni blok',
     text: 'Skup ima tri podatkovna bloka (prikazana s 8 bitova). Izračunaj paritetni blok P.',
     pre: 'B0 = 1011 0010\nB1 = 0110 1100\nB2 = 1110 0001',
     fields: [{ label: 'P', type: 'bits', answer: '00111111' }],
-    explain: 'i-ti bit pariteta je XOR i-tih bitova: 10110010 ⊕ 01101100 = 11011110; 11011110 ⊕ 11100001 = 00111111 (slajd 23). Bit pariteta je 1 kad je u stupcu neparan broj jedinica.',
+    explain: 'i-ti bit pariteta je XOR i-tih bitova: 10110010 ⊕ 01101100 = 11011110; 11011110 ⊕ 11100001 = 00111111 (slajd 26). Bit pariteta je 1 kad je u stupcu neparan broj jedinica.',
     hints: ['XOR dva bita je 1 ako su različiti, a 0 ako su isti.', 'Računaj stupac po stupac: prebroji jedinice u stupcu.'] },
 
-  { id: 'C2', s: 'C', slide: 23, star: true, type: 'fields', title: 'Obnova izgubljenog bloka',
+  { id: 'C2', s: 'C', slide: 26, star: true, type: 'fields', title: 'Obnova izgubljenog bloka',
     text: 'Disk s blokom B1 se pokvario. Iz preostalih blokova skupa i paritetnog bloka obnovi B1.',
     pre: 'B0 = 1100 1010\nB1 = ???? ????\nB2 = 0011 1100\nP  = 0101 0101',
     fields: [{ label: 'B1', type: 'bits', answer: '10100011' }],
     explain: 'B1 = B0 ⊕ B2 ⊕ P = 11001010 ⊕ 00111100 ⊕ 01010101 = 11110110 ⊕ 01010101 = 10100011. Isto se može provjeriti u laboratoriju (RAID 5): pokvari disk pa ga obnovi.',
-    hints: ['Izgubljeni blok je XOR svih ostalih blokova skupa i pariteta (slajd 23).'] },
+    hints: ['Izgubljeni blok je XOR svih ostalih blokova skupa i pariteta (slajd 26).'] },
 
-  { id: 'C3', s: 'C', slide: 24, type: 'fields', title: 'Zapis jednog bloka u RAID 5',
-    text: 'Blok mijenja vrijednost iz 1001 0110 u 1111 0000. Stari paritet skupa je 0110 1001. Izračunaj novi paritet drugim načinom sa slajda 24 i navedi koliko je za to pristupa disku.',
+  { id: 'C3', s: 'C', slide: 31, type: 'fields', title: 'Zapis jednog bloka u RAID 5',
+    text: 'Blok mijenja vrijednost iz 1001 0110 u 1111 0000. Stari paritet skupa je 0110 1001. Izračunaj novi paritet drugim načinom sa slajda 27 i navedi koliko je za to pristupa disku.',
     fields: [
       { label: 'novi P', type: 'bits', answer: '00001111' },
       { label: 'broj čitanja s diska', type: 'num', answer: 2, tol: 0, unit: '' },
       { label: 'broj pisanja na disk', type: 'num', answer: 2, tol: 0, unit: '' },
     ],
     explain: 'P_novi = P_stari ⊕ B_stari ⊕ B_novi = 01101001 ⊕ 10010110 ⊕ 11110000 = 11111111 ⊕ 11110000 = 00001111. Čitaju se stari blok i stari paritet (2 čitanja), a pišu novi blok i novi paritet (2 pisanja), bez obzira na broj diskova.',
-    hints: ['Slajd 24: XOR stare vrijednosti pariteta, stare i nove vrijednosti bloka.', 'Što sve treba pročitati prije računanja, a što zapisati nakon njega?'] },
+    hints: ['Slajdovi 27 i 31: XOR stare vrijednosti pariteta, stare i nove vrijednosti bloka.', 'Što sve treba pročitati prije računanja, a što zapisati nakon njega?'] },
 
-  { id: 'C4', s: 'C', slide: 26, star: true, type: 'fields', title: 'Raspored blokova u RAID 5',
-    text: 'RAID 5 s pet diskova (0–4) raspoređuje blokove kao u tablici na slajdu 26. Na kojem se disku nalaze traženi blokovi?',
+  { id: 'C4', s: 'C', slide: 29, star: true, type: 'fields', title: 'Raspored blokova u RAID 5',
+    text: 'RAID 5 s pet diskova (0–4) raspoređuje blokove kao u tablici na slajdu 29, a iza zadnjeg prikazanog skupa raspored se nastavlja istim pravilom. Na kojem se disku nalaze traženi blokovi?',
     fields: [
-      { label: 'blok 13', type: 'num', answer: 1, tol: 0, unit: 'disk' },
-      { label: 'paritet skupa kojem pripada blok 13', type: 'num', answer: 3, tol: 0, unit: 'disk' },
-      { label: 'blok 18', type: 'num', answer: 2, tol: 0, unit: 'disk' },
-      { label: 'blok 21 (sljedeći skup, P5 je ponovno na disku 0)', type: 'num', answer: 2, tol: 0, unit: 'disk' },
+      { label: 'blok 27', type: 'num', answer: 4, tol: 0, unit: 'disk' },
+      { label: 'paritet skupa kojem pripada blok 27', type: 'num', answer: 1, tol: 0, unit: 'disk' },
+      { label: 'blok 33', type: 'num', answer: 1, tol: 0, unit: 'disk' },
+      { label: 'blok 41', type: 'num', answer: 2, tol: 0, unit: 'disk' },
     ],
-    explain: 'Svaki skup ima 4 podatkovna bloka; skup k ima paritet Pk na disku k mod 5, a podatkovni blokovi popunjavaju ostale diskove redom. Blok 13 je u skupu 3 (12, 13, 14, P3, 15), pa je na disku 1, a P3 na disku 3. Blok 18 je u skupu 4 (16, 17, 18, 19, P4): disk 2. Skup 5 je P5, 20, 21, 22, 23, pa je blok 21 na disku 2.',
+    explain: 'Svaki skup ima 4 podatkovna bloka; skup k ima paritet Pk na disku k mod 5, a podatkovni blokovi popunjavaju ostale diskove redom. Blok 27 je u skupu 6 (24, P6, 25, 26, 27), pa je na disku 4, a P6 na disku 1. Blok 33 je u skupu 8 (32, 33, 34, P8, 35): disk 1. Skup 10 je P10, 40, 41, 42, 43, pa je blok 41 na disku 2.',
     hints: ['Skup bloka b je ⌊b / 4⌋.', 'U skupu k paritet je na disku k mod 5; ostale diskove popunjavaju podaci slijeva nadesno.'] },
 
-  { id: 'C5', s: 'C', slide: 26, star: true, type: 'fields', title: 'Kapacitet RAID razina',
+  { id: 'C5', s: 'C', slide: 31, star: true, type: 'fields', title: 'Kapacitet RAID razina',
     text: 'Imamo 6 diskova po 4 TB. Koliko je korisnog prostora (za podatke) na pojedinoj RAID razini i koliko istodobnih kvarova diskova RAID 6 sigurno podnosi?',
     fields: [
       { label: 'RAID 0', type: 'num', answer: 24, tol: 0, unit: 'TB' },
@@ -792,10 +792,10 @@ const TASKS = [
       { label: 'RAID 6', type: 'num', answer: 16, tol: 0, unit: 'TB' },
       { label: 'RAID 6 podnosi kvar (diskova)', type: 'num', answer: 2, tol: 0, unit: '' },
     ],
-    explain: 'RAID 0 koristi sve: 6 · 4 = 24 TB. Zrcaljenje troši polovicu: 12 TB. RAID 5 troši jedan disk na paritet: (6 − 1) · 4 = 20 TB. RAID 6 troši dva (P + Q): (6 − 2) · 4 = 16 TB i podnosi kvar dvaju diskova (slajd 27).',
+    explain: 'RAID 0 koristi sve: 6 · 4 = 24 TB. Zrcaljenje troši polovicu: 12 TB. RAID 5 troši jedan disk na paritet: (6 − 1) · 4 = 20 TB. RAID 6 troši dva (P + Q): (6 − 2) · 4 = 16 TB i podnosi kvar dvaju diskova (slajd 30).',
     hints: ['Koliko diskova „ode” na redundanciju kod pojedine razine?'] },
 
-  { id: 'C6', s: 'C', slide: 27, type: 'fields', title: 'Odabir RAID razine',
+  { id: 'C6', s: 'C', slide: 30, type: 'fields', title: 'Odabir RAID razine',
     text: 'Za svaku situaciju odaberi najprikladniju RAID razinu.',
     fields: [
       { label: 'privremeni podaci koji se lako ponovno izračunaju, važna je samo brzina', type: 'choice', options: RAIDS, answer: 0 },
@@ -803,44 +803,44 @@ const TASKS = [
       { label: 'velika količina podataka koja se rijetko mijenja; prihvatljiv je kvar jednog diska', type: 'choice', options: RAIDS, answer: 2 },
       { label: 'kao prethodno, ali obnova velikih diskova traje dugo pa se mora preživjeti kvar dvaju diskova', type: 'choice', options: RAIDS, answer: 3 },
     ],
-    explain: 'RAID 0 je najbrži, ali bez redundancije. Za mnogo upisa najbolje je zrcaljenje (RAID 1/10): upis je jedan dodatni zapis, a ne 2 čitanja i 2 pisanja kao kod RAID 5. RAID 5 i 6 štede prostor za podatke koji se rijetko mijenjaju; RAID 6 podnosi kvar dvaju diskova (slajdovi 26–27).',
+    explain: 'RAID 0 je najbrži, ali bez redundancije. Za mnogo upisa najbolje je zrcaljenje (RAID 1/10): upis je jedan dodatni zapis, a ne 2 čitanja i 2 pisanja kao kod RAID 5. RAID 5 i 6 štede prostor za podatke koji se rijetko mijenjaju; RAID 6 podnosi kvar dvaju diskova (slajdovi 29–30).',
     hints: ['Sjeti se cijene zapisa jednog bloka u RAID 5 (zadatak C3).'] },
 
   // D — zapisi fiksne veličine
-  { id: 'D1', s: 'D', slide: 31, star: true, type: 'fields', title: 'Zapisi u bloku',
-    text: 'Zapis nastavnik ima atribute ID varchar(5), ime varchar(20), fakultet varchar(20) i primanja numeric(8,2), uz najveći prostor za svaki atribut (numeric(8,2) zauzima 8 bajtova). Blok ima 4096 bajtova i zapis se ne smije dijeliti na dva bloka.',
+  { id: 'D1', s: 'D', slide: 38, star: true, type: 'fields', title: 'Zapisi u bloku',
+    text: 'Zapis kolegij ima atribute kolegij_id varchar(8), naziv varchar(50), fakultet varchar(20) i ects numeric(2,0), uz najveći prostor za svaki atribut (numeric zauzima 8 bajtova, kao kod zapisa nastavnik na slajdu 35). Blok ima 4096 bajtova i zapis se ne smije dijeliti na dva bloka.',
     fields: [
-      { label: 'veličina zapisa', type: 'num', answer: 53, tol: 0, unit: 'B' },
-      { label: 'broj zapisa u jednom bloku', type: 'num', answer: 77, tol: 0, unit: '' },
-      { label: 'neiskorišteni bajtovi na kraju bloka', type: 'num', answer: 15, tol: 0, unit: 'B' },
-      { label: 'broj blokova za 20.000 nastavnika', type: 'num', answer: 260, tol: 0, unit: '' },
+      { label: 'veličina zapisa', type: 'num', answer: 86, tol: 0, unit: 'B' },
+      { label: 'broj zapisa u jednom bloku', type: 'num', answer: 47, tol: 0, unit: '' },
+      { label: 'neiskorišteni bajtovi na kraju bloka', type: 'num', answer: 54, tol: 0, unit: 'B' },
+      { label: 'broj blokova za 5.000 kolegija', type: 'num', answer: 107, tol: 0, unit: '' },
     ],
-    explain: '5 + 20 + 20 + 8 = 53 B (slajd 31). U blok stane ⌊4096 / 53⌋ = 77 zapisa, a ostaje 4096 − 77 · 53 = 15 B (slajd 33). Za 20.000 zapisa treba ⌈20.000 / 77⌉ = 260 blokova.',
+    explain: '8 + 50 + 20 + 8 = 86 B. U blok stane ⌊4096 / 86⌋ = 47 zapisa, a ostaje 4096 − 47 · 86 = 54 B. Za 5.000 zapisa treba ⌈5.000 / 47⌉ = 107 blokova (formule sa slajda 38).',
     hints: ['Zapis se ne dijeli na dva bloka: koristi cjelobrojno dijeljenje (⌊ ⌋).', 'Za zadnji blok koji nije pun ipak treba cijeli blok (⌈ ⌉).'] },
 
-  { id: 'D2', s: 'D', slide: 33, type: 'fields', title: 'Zapis preko granice bloka',
-    text: 'U jednostavnom pristupu sa slajda 32 zapisi od 53 B slažu se jedan za drugim (zapis 0 počinje na bajtu 0), a blok ima 4096 B. Koji je prvi zapis podijeljen između blokova 0 i 1 i na kojem bajtu počinje?',
+  { id: 'D2', s: 'D', slide: 37, type: 'fields', title: 'Zapis preko granice bloka',
+    text: 'U jednostavnom pristupu sa slajda 36 zapisi od 53 B slažu se jedan za drugim (zapis 0 počinje na bajtu 0), a blok ima 4096 B. Koji je prvi zapis podijeljen između blokova 0 i 1 i na kojem bajtu počinje?',
     fields: [
       { label: 'redni broj zapisa', type: 'num', answer: 77, tol: 0, unit: '' },
       { label: 'početni bajt', type: 'num', answer: 4081, tol: 0, unit: '' },
       { label: 'koliko njegovih bajtova je u bloku 1', type: 'num', answer: 38, tol: 0, unit: 'B' },
     ],
-    explain: 'Zapis i počinje na bajtu 53 · i. Zapis 77 počinje na 4081 i završava na 4133, a blok 0 završava na 4095: 15 bajtova je u bloku 0, a 53 − 15 = 38 u bloku 1. Čitanje tog zapisa traži dva pristupa bloku (slajd 33).',
+    explain: 'Zapis i počinje na bajtu 53 · i. Zapis 77 počinje na 4081 i završava na 4133, a blok 0 završava na 4095: 15 bajtova je u bloku 0, a 53 − 15 = 38 u bloku 1. Čitanje tog zapisa traži dva pristupa bloku (slajd 37).',
     hints: ['Traži prvi i za koji je 53 · i + 53 > 4096.'] },
 
-  { id: 'D3', s: 'D', slide: 35, star: true, type: 'fields', title: 'Brisanje zapisa',
-    text: 'Datoteka ima 12 zapisa (0–11) kao na slajdu 32. Briše se zapis 3. Koliko zapisa treba premjestiti kod pojedinog pristupa?',
+  { id: 'D3', s: 'D', slide: 40, star: true, type: 'fields', title: 'Brisanje zapisa',
+    text: 'Datoteka ima 12 zapisa (0–11) kao na slajdu 36. Briše se zapis 3. Koliko zapisa treba premjestiti kod pojedinog pristupa?',
     fields: [
-      { label: 'pomicanje svih sljedećih zapisa (slajd 34)', type: 'num', answer: 8, tol: 0, unit: '' },
-      { label: 'premještanje zadnjeg zapisa (slajd 35)', type: 'num', answer: 1, tol: 0, unit: '' },
-      { label: 'slobodna lista (slajd 36)', type: 'num', answer: 0, tol: 0, unit: '' },
+      { label: 'pomicanje svih sljedećih zapisa (slajd 39)', type: 'num', answer: 8, tol: 0, unit: '' },
+      { label: 'premještanje zadnjeg zapisa (slajd 40)', type: 'num', answer: 1, tol: 0, unit: '' },
+      { label: 'slobodna lista (slajd 41)', type: 'num', answer: 0, tol: 0, unit: '' },
       { label: 'koji zapis je kod premještanja zadnjeg na mjestu 3?', type: 'num', answer: 11, tol: 0, unit: '' },
     ],
     explain: 'Pomicanjem se zapisi 4–11 (njih 8) pomiču za jedno mjesto. Kod drugog pristupa samo zadnji zapis (11) prelazi na mjesto 3. Sa slobodnom listom ništa se ne pomiče: mjesto 3 dodaje se u listu i čeka sljedeće umetanje. Isprobaj sva tri načina u laboratoriju.',
     hints: ['Koliko je zapisa iza zapisa 3?'] },
 
-  { id: 'D4', s: 'D', slide: 37, star: true, type: 'fields', title: 'Slobodna lista',
-    text: 'Iz datoteke s 12 zapisa brišu se zapisi 1, 4 i 6, tim redom. Kao na slajdu 37, svako novo prazno mjesto dodaje se na kraj slobodne liste. Zatim se umeće jedan novi zapis.',
+  { id: 'D4', s: 'D', slide: 42, star: true, type: 'fields', title: 'Slobodna lista',
+    text: 'Iz datoteke s 12 zapisa brišu se zapisi 1, 4 i 6, tim redom. Kao na slajdu 42, svako novo prazno mjesto dodaje se na kraj slobodne liste. Zatim se umeće jedan novi zapis.',
     fields: [
       { label: 'slobodna lista nakon brisanja (redni brojevi od zaglavlja, npr. 2, 5, 9)', type: 'list', answer: [1, 4, 6] },
       { label: 'mjesto na koje se upisuje novi zapis', type: 'num', answer: 1, tol: 0, unit: '' },
@@ -850,8 +850,8 @@ const TASKS = [
     hints: ['Novi zapis uzima mjesto na koje pokazuje zaglavlje.'] },
 
   // E — zapisi varijabilne veličine
-  { id: 'E1', s: 'E', slide: 40, star: true, type: 'fields', title: 'Raspored zapisa varijabilne veličine',
-    text: "Zapis ('22222', 'Babić', 'Fizika', 95000) sprema se kao na slajdu 40: tri para (pomak, duljina) po 4 B (2 + 2), primanja 8 B, null bitmap 1 B, a zatim redom vrijednosti ID, ime i fakultet. Znakovi su ASCII, pa ćemo „Babić” pisati „Babic” (5 B).",
+  { id: 'E1', s: 'E', slide: 45, star: true, type: 'fields', title: 'Raspored zapisa varijabilne veličine',
+    text: "Zapis ('22222', 'Babić', 'Fizika', 95000) sprema se kao na slajdu 45: tri para (pomak, duljina) po 4 B (2 + 2), primanja 8 B, null bitmap 1 B, a zatim redom vrijednosti ID, ime i fakultet. Znakovi su ASCII, pa ćemo „Babić” pisati „Babic” (5 B).",
     fields: [
       { label: 'pomak ID-a', type: 'num', answer: 21, tol: 0, unit: '' },
       { label: 'pomak imena', type: 'num', answer: 26, tol: 0, unit: '' },
@@ -862,18 +862,18 @@ const TASKS = [
     explain: 'Fiksni dio: 3 · 4 = 12 B parova (bajtovi 0–11), primanja 12–19, bitmap 20. Varijabilni dio počinje na 21: ID (21, 5), ime (26, 5), fakultet (31, 6). Zapis ima 21 + 5 + 5 + 6 = 37 B (bajtovi 0–36). Raspored možeš provjeriti u laboratoriju.',
     hints: ['Varijabilni dio počinje odmah iza null bitmapa: 12 + 8 + 1 = 21.', 'Svaki sljedeći atribut počinje gdje prethodni završava.'] },
 
-  { id: 'E2', s: 'E', slide: 40, type: 'fields', title: 'NULL vrijednosti',
-    text: "Isti raspored kao u E1, za zapis ('33456', NULL, 'Fizika', NULL). Atribut s vrijednošću NULL ima duljinu 0, a bit u null bitmapu redom je ID, ime, fakultet, primanja (kao 0001 na slajdu 40).",
+  { id: 'E2', s: 'E', slide: 45, type: 'fields', title: 'NULL vrijednosti',
+    text: "Isti raspored kao u E1, za zapis ('33456', NULL, 'Fizika', NULL). Atribut s vrijednošću NULL ima duljinu 0, a bit u null bitmapu redom je ID, ime, fakultet, primanja (kao 0001 na slajdu 45).",
     fields: [
       { label: 'null bitmap', type: 'bits', answer: '0101' },
       { label: 'pomak fakulteta', type: 'num', answer: 26, tol: 0, unit: '' },
       { label: 'ukupna duljina zapisa', type: 'num', answer: 32, tol: 0, unit: 'B' },
     ],
     explain: 'NULL su ime (drugi bit) i primanja (četvrti bit): 0101. Bajtovi 12–19 se zanemaruju. ID je (21, 5), ime (26, 0), fakultet (26, 6), pa zapis ima 21 + 5 + 0 + 6 = 32 B.',
-    hints: ['Na slajdu 40 primanja = NULL daje 0001: četvrti bit odgovara četvrtom atributu.'] },
+    hints: ['Na slajdu 45 primanja = NULL daje 0001: četvrti bit odgovara četvrtom atributu.'] },
 
-  { id: 'E3', s: 'E', slide: 41, star: true, type: 'fields', title: 'Blok sa zaglavljem',
-    text: 'Blok od 4096 B organiziran je kao na slajdu 41: zaglavlje ima broj zapisa (4 B), kraj slobodnog prostora (4 B) i po jedan unos (lokacija, veličina) od 8 B za svaki zapis. Zapisi se slažu od kraja bloka prema početku. Umeću se zapisi od 46, 37 i 32 B.',
+  { id: 'E3', s: 'E', slide: 47, star: true, type: 'fields', title: 'Blok sa zaglavljem',
+    text: 'Blok od 4096 B organiziran je kao na slajdovima 46–47: zaglavlje ima broj zapisa (4 B), kraj slobodnog prostora (4 B) i po jedan unos (lokacija, veličina) od 8 B za svaki zapis. Zapisi se slažu od kraja bloka prema početku. Umeću se zapisi od 46, 37 i 32 B.',
     fields: [
       { label: 'lokacija prvog zapisa', type: 'num', answer: 4050, tol: 0, unit: '' },
       { label: 'lokacija trećeg zapisa', type: 'num', answer: 3981, tol: 0, unit: '' },
@@ -884,60 +884,60 @@ const TASKS = [
     explain: 'Prvi zapis: 4096 − 46 = 4050; drugi: 4050 − 37 = 4013; treći: 4013 − 32 = 3981, što je ujedno kraj slobodnog prostora. Zaglavlje ima 4 + 4 + 3 · 8 = 32 B, pa je slobodno 3981 − 32 = 3949 B. Zaglavlje raste prema kraju bloka, a zapisi prema početku.',
     hints: ['Svaki zapis smješta se neposredno ispred prethodnog.', 'Zaglavlje: 4 + 4 + 3 · 8 B. Slobodni prostor je između kraja zaglavlja i kraja slobodnog prostora.'] },
 
-  { id: 'E4', s: 'E', slide: 41, type: 'fields', title: 'Brisanje iz bloka',
+  { id: 'E4', s: 'E', slide: 47, type: 'fields', title: 'Brisanje iz bloka',
     text: 'U bloku iz E3 briše se drugi zapis (37 B). Zapisi se premještaju tako da slobodni prostor ostane u jednom komadu, a unos za obrisani zapis u zaglavlju označava se kao prazan.',
     fields: [
       { label: 'nova lokacija trećeg zapisa', type: 'num', answer: 4018, tol: 0, unit: '' },
       { label: 'novi kraj slobodnog prostora', type: 'num', answer: 4018, tol: 0, unit: '' },
       { label: 'mijenja li se lokacija prvog zapisa? (0 = ne, 1 = da)', type: 'num', answer: 0, tol: 0, unit: '' },
     ],
-    explain: 'Zapisi koji su bliže slobodnom prostoru od obrisanog (ovdje treći) pomiču se za 37 B prema kraju bloka: 3981 + 37 = 4018. Kraj slobodnog prostora je 4018. Prvi zapis ostaje na 4050. Zapisi se unutar bloka smiju premještati jer se izvana dohvaćaju preko unosa u zaglavlju, a ne izravno.',
+    explain: 'Zapisi koji su bliže slobodnom prostoru od obrisanog (ovdje treći) pomiču se za 37 B prema kraju bloka: 3981 + 37 = 4018. Kraj slobodnog prostora je 4018. Prvi zapis ostaje na 4050. Zapisi se unutar bloka smiju premještati jer se izvana dohvaćaju preko unosa u zaglavlju, a ne izravno (slajd 47).',
     hints: ['Koji su zapisi između obrisanog zapisa i slobodnog prostora?'] },
 
   // F — organizacija i katalog
-  { id: 'F1', s: 'F', slide: 42, type: 'fields', title: 'Organizacija datoteke',
-    text: 'Za svaku situaciju odaberi organizaciju datoteke sa slajdova 42–43.',
+  { id: 'F1', s: 'F', slide: 48, type: 'fields', title: 'Organizacija datoteke',
+    text: 'Za svaku situaciju odaberi organizaciju datoteke sa slajdova 48–49.',
     fields: [
       { label: 'dnevnik događaja: zapisi se samo dodaju, a čitaju rijetko i u cijelosti', type: 'choice', options: ORG, answer: 0 },
       { label: 'upit gotovo uvijek spaja nastavnika s njegovim fakultetom (JOIN)', type: 'choice', options: ORG, answer: 2 },
       { label: 'zapisi se uvijek traže po točnoj vrijednosti ključa (WHERE ID = …)', type: 'choice', options: ORG, answer: 4 },
       { label: 'ispis po redu ključa uz česta umetanja i brisanja', type: 'choice', options: ORG, answer: 3 },
     ],
-    explain: 'Hrpa: novi zapis ide gdje ima mjesta, idealno za dodavanje. Višetablična organizacija drži povezane zapise dviju tablica u istom bloku. Hash smješta zapis u blok prema funkciji ključa, pa je traženje po točnoj vrijednosti jedan pristup. B+ stablo čuva redoslijed i dobro podnosi umetanja i brisanja (slajd 43).',
-    hints: ['Sekvencijalna organizacija čuva redoslijed, ali česta umetanja i brisanja je kvare (slajd 43).'] },
+    explain: 'Hrpa: novi zapis ide gdje ima mjesta, idealno za dodavanje. Višetablična organizacija drži povezane zapise dviju tablica u istom bloku. Hash smješta zapis u blok prema funkciji ključa, pa je traženje po točnoj vrijednosti jedan pristup. B+ stablo čuva redoslijed i dobro podnosi umetanja i brisanja (slajd 49).',
+    hints: ['Sekvencijalna organizacija čuva redoslijed, ali česta umetanja i brisanja je kvare (slajd 49).'] },
 
-  { id: 'F2', s: 'F', slide: 46, star: true, type: 'sql', title: 'Katalog: tablice baze',
-    text: 'Katalog je i sam spremljen u relacijama (slajd 46). U MySQL-u se čita iz baze INFORMATION_SCHEMA. Ispiši imena svih tablica i pogleda baze unipu i njihovu vrstu (TABLE_TYPE).',
-    note: 'Tablice kataloga: INFORMATION_SCHEMA.TABLES, COLUMNS, VIEWS, TABLE_CONSTRAINTS, KEY_COLUMN_USAGE. U vježbaonici rade i SHOW TABLES i DESCRIBE.',
+  { id: 'F2', s: 'F', slide: 53, star: true, type: 'sql', title: 'Katalog: tablice baze',
+    text: 'Katalog je i sam spremljen u relacijama (slajd 52). U MySQL-u se čita iz baze INFORMATION_SCHEMA. Ispiši imena svih tablica i pogleda baze unipu i njihovu vrstu (TABLE_TYPE).',
+    note: 'Tablice kataloga (slajd 53): INFORMATION_SCHEMA.TABLES, COLUMNS, VIEWS, TABLE_CONSTRAINTS, KEY_COLUMN_USAGE. U vježbaonici rade i SHOW TABLES i DESCRIBE.',
     expectSql: "SELECT TABLE_NAME, TABLE_TYPE FROM information_schema.TABLES WHERE TABLE_SCHEMA = 'unipu';",
     sol: "SELECT TABLE_NAME, TABLE_TYPE\nFROM information_schema.TABLES\nWHERE TABLE_SCHEMA = 'unipu';",
     explain: 'Svaki red tablice TABLES opisuje jednu tablicu ili pogled. Uvjet na TABLE_SCHEMA potreban je jer katalog opisuje sve baze na poslužitelju.',
     hints: ['FROM information_schema.TABLES', "WHERE TABLE_SCHEMA = 'unipu' (ili = DATABASE())"] },
 
-  { id: 'F3', s: 'F', slide: 44, star: true, type: 'sql', title: 'Katalog: atributi relacije',
+  { id: 'F3', s: 'F', slide: 53, star: true, type: 'sql', title: 'Katalog: atributi relacije',
     text: 'Ispiši za tablicu nastavnik ime svakog stupca, tip podatka (COLUMN_TYPE) i smije li biti NULL, redom kako su stupci definirani.',
     expectSql: "SELECT COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = 'unipu' AND TABLE_NAME = 'nastavnik' ORDER BY ORDINAL_POSITION;",
     ordered: true,
     sol: "SELECT COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE\nFROM information_schema.COLUMNS\nWHERE TABLE_SCHEMA = 'unipu' AND TABLE_NAME = 'nastavnik'\nORDER BY ORDINAL_POSITION;",
-    explain: 'Tablica COLUMNS ima red za svaki atribut svake relacije: broj atributa, domene i veličine sa slajda 44. Redoslijed definicije čuva ORDINAL_POSITION.',
+    explain: 'Tablica COLUMNS ima red za svaki atribut svake relacije: broj atributa, domene i veličine sa slajda 50. Redoslijed definicije čuva ORDINAL_POSITION.',
     hints: ['Stupci kataloga: COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, ORDINAL_POSITION.'] },
 
-  { id: 'F4', s: 'F', slide: 31, star: true, type: 'sql', title: 'Veličina zapisa iz kataloga',
-    text: 'Iz kataloga izračunaj veličinu zapisa fiksne veličine za svaku tablicu baze (ne i za poglede), kao na slajdu 31: VARCHAR(n) zauzima n bajtova, a svaki NUMERIC (u katalogu decimal) 8 bajtova. Ispiši ime tablice i veličinu.',
-    note: 'Za nastavnik mora izaći 53 B, kao na slajdu 31.',
+  { id: 'F4', s: 'F', slide: 53, star: true, type: 'sql', title: 'Veličina zapisa iz kataloga',
+    text: 'Iz kataloga izračunaj veličinu zapisa fiksne veličine za svaku tablicu baze (ne i za poglede), kao na slajdu 35: VARCHAR(n) zauzima n bajtova, a svaki NUMERIC (u katalogu decimal) 8 bajtova. Ispiši ime tablice i veličinu.',
+    note: 'Za nastavnik mora izaći 53 B, kao na slajdu 35.',
     expectSql: "SELECT c.TABLE_NAME, SUM(CASE WHEN c.DATA_TYPE = 'varchar' THEN c.CHARACTER_MAXIMUM_LENGTH ELSE 8 END) FROM information_schema.COLUMNS c JOIN information_schema.TABLES t ON t.TABLE_SCHEMA = c.TABLE_SCHEMA AND t.TABLE_NAME = c.TABLE_NAME WHERE c.TABLE_SCHEMA = 'unipu' AND t.TABLE_TYPE = 'BASE TABLE' GROUP BY c.TABLE_NAME;",
     sol: "SELECT c.TABLE_NAME,\n       SUM(CASE WHEN c.DATA_TYPE = 'varchar' THEN c.CHARACTER_MAXIMUM_LENGTH\n                ELSE 8 END) AS velicina_zapisa\nFROM information_schema.COLUMNS c\nJOIN information_schema.TABLES t\n  ON t.TABLE_SCHEMA = c.TABLE_SCHEMA AND t.TABLE_NAME = c.TABLE_NAME\nWHERE c.TABLE_SCHEMA = 'unipu' AND t.TABLE_TYPE = 'BASE TABLE'\nGROUP BY c.TABLE_NAME;",
-    explain: 'Katalog sadrži domene i veličine atributa (slajd 44), pa baza iz njega može izračunati raspored zapisa. Pogledi nemaju zapise na disku, pa ih isključujemo spajanjem s TABLES.',
+    explain: 'Katalog sadrži domene i veličine atributa (slajd 50), pa baza iz njega može izračunati raspored zapisa. Pogledi nemaju zapise na disku, pa ih isključujemo spajanjem s TABLES.',
     hints: ['SUM(CASE WHEN DATA_TYPE = \'varchar\' THEN CHARACTER_MAXIMUM_LENGTH ELSE 8 END)', 'Poglede isključi spajanjem s information_schema.TABLES i uvjetom TABLE_TYPE = \'BASE TABLE\'.'] },
 
-  { id: 'F5', s: 'F', slide: 44, type: 'sql', title: 'Ograničenja u katalogu',
+  { id: 'F5', s: 'F', slide: 53, type: 'sql', title: 'Ograničenja u katalogu',
     text: 'Ispiši sve strane ključeve baze unipu: tablicu, stupac, tablicu na koju pokazuje i stupac na koji pokazuje.',
     expectSql: "SELECT TABLE_NAME, COLUMN_NAME, REFERENCED_TABLE_NAME, REFERENCED_COLUMN_NAME FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA = 'unipu' AND REFERENCED_TABLE_NAME IS NOT NULL;",
     sol: "SELECT TABLE_NAME, COLUMN_NAME, REFERENCED_TABLE_NAME, REFERENCED_COLUMN_NAME\nFROM information_schema.KEY_COLUMN_USAGE\nWHERE TABLE_SCHEMA = 'unipu' AND REFERENCED_TABLE_NAME IS NOT NULL;",
     explain: 'KEY_COLUMN_USAGE ima red za svaki stupac primarnog, jedinstvenog i stranog ključa. Strani ključevi su redovi s popunjenim REFERENCED_TABLE_NAME. MySQL neimenovane strane ključeve imenuje tablica_ibfk_1, tablica_ibfk_2 …',
     hints: ['Tablica kataloga je KEY_COLUMN_USAGE.', 'Primarni ključevi nemaju REFERENCED_TABLE_NAME.'] },
 
-  { id: 'F6', s: 'F', slide: 46, type: 'sql', title: 'Katalog se mijenja s bazom',
+  { id: 'F6', s: 'F', slide: 54, type: 'sql', title: 'Katalog se mijenja s bazom',
     text: 'Stvori tablicu ured (broj VARCHAR(10) primarni ključ, zgrada VARCHAR(15), kapacitet NUMERIC(3,0)), a zatim iz kataloga ispiši broj stupaca svake tablice baze unipu (bez pogleda).',
     expectSql: "CREATE TABLE ured (broj VARCHAR(10) PRIMARY KEY, zgrada VARCHAR(15), kapacitet NUMERIC(3,0)); SELECT c.TABLE_NAME, COUNT(*) FROM information_schema.COLUMNS c JOIN information_schema.TABLES t ON t.TABLE_NAME = c.TABLE_NAME AND t.TABLE_SCHEMA = c.TABLE_SCHEMA WHERE c.TABLE_SCHEMA = 'unipu' AND t.TABLE_TYPE = 'BASE TABLE' GROUP BY c.TABLE_NAME;",
     sol: "CREATE TABLE ured (\n  broj VARCHAR(10) PRIMARY KEY,\n  zgrada VARCHAR(15),\n  kapacitet NUMERIC(3,0)\n);\nSELECT c.TABLE_NAME, COUNT(*) AS broj_stupaca\nFROM information_schema.COLUMNS c\nJOIN information_schema.TABLES t\n  ON t.TABLE_NAME = c.TABLE_NAME AND t.TABLE_SCHEMA = c.TABLE_SCHEMA\nWHERE c.TABLE_SCHEMA = 'unipu' AND t.TABLE_TYPE = 'BASE TABLE'\nGROUP BY c.TABLE_NAME;",
@@ -945,7 +945,7 @@ const TASKS = [
     hints: ['Prvo CREATE TABLE, zatim upit nad COLUMNS s GROUP BY.'] },
 
   // G — buffer
-  { id: 'G1', s: 'G', slide: 48, star: true, type: 'fields', title: 'Zamjena blokova LRU',
+  { id: 'G1', s: 'G', slide: 57, star: true, type: 'fields', title: 'Zamjena blokova LRU',
     text: 'Buffer ima 3 okvira i na početku je prazan. Upravitelj izbacuje blok koji najdulje nije korišten (LRU, DSC 10.8.2). Traženi su blokovi redom: 1 2 3 1 4 2 5 1 2 3.',
     fields: [
       { label: 'broj čitanja s diska (promašaja)', type: 'num', answer: 8, tol: 0, unit: '' },
@@ -956,8 +956,8 @@ const TASKS = [
     explain: '1, 2, 3 su promašaji; 1 je pogodak. Za 4 izbacuje se 2 (najdulje nekorišten); za 2 izbacuje se 3; za 5 izbacuje se 1; za 1 izbacuje se 4; 2 je pogodak; za 3 izbacuje se 5. Ukupno 8 promašaja i 2 pogotka; na kraju su u bufferu 1, 2 i 3. Provjeri korak po korak u laboratoriju.',
     hints: ['Vodi popis blokova u bufferu poredan od najdavnije do najnovije korištenog.', 'Pogodak ne čita disk, ali blok postaje najnovije korišten.'] },
 
-  { id: 'G2', s: 'G', slide: 48, type: 'fields', title: 'Izmijenjeni blokovi',
-    text: 'Isti buffer i LRU kao u G1, a slijed je 1 2w 3 1 4 2 5w 1 2 3, gdje w znači da se blok mijenja. Izbačeni blok zapisuje se na disk samo ako je izmijenjen nakon učitavanja (slajd 48).',
+  { id: 'G2', s: 'G', slide: 56, type: 'fields', title: 'Izmijenjeni blokovi',
+    text: 'Isti buffer i LRU kao u G1, a slijed je 1 2w 3 1 4 2 5w 1 2 3, gdje w znači da se blok mijenja. Izbačeni blok zapisuje se na disk samo ako je izmijenjen nakon učitavanja (slajd 56).',
     fields: [
       { label: 'broj zapisivanja na disk', type: 'num', answer: 2, tol: 0, unit: '' },
       { label: 'koji su blokovi zapisani (redom)', type: 'list', answer: [2, 5] },
@@ -965,7 +965,7 @@ const TASKS = [
     explain: 'Blok 2 je izmijenjen, a izbacuje se kad stigne 4, pa se zapisuje. Kasnije se 2 ponovno učitava, ali samo čita, pa je čist. Blok 5 je izmijenjen i izbacuje se kad stigne 3, pa se zapisuje. Ostala izbacivanja ne pišu na disk.',
     hints: ['Promašaji su isti kao u G1; prati samo koji su izbačeni blokovi „prljavi”.'] },
 
-  { id: 'G3', s: 'G', slide: 48, type: 'fields', title: 'Kad LRU nije dobar',
+  { id: 'G3', s: 'G', slide: 57, type: 'fields', title: 'Kad LRU nije dobar',
     text: 'Upit dvaput zaredom čita cijelu tablicu od 4 bloka: 1 2 3 4 1 2 3 4. Buffer ima 3 okvira. Koliko je pogodaka uz LRU, a koliko uz MRU (izbacuje se najnovije korišten blok)?',
     fields: [
       { label: 'pogoci uz LRU', type: 'num', answer: 0, tol: 0, unit: '' },
@@ -1163,10 +1163,10 @@ const TASKS = [
   LAB.mediji = b => {
     const rows = [['cache (L1)', '~1 ns', 1e-9, 'primarna', 'nestalna'], ['glavna memorija', '~100 ns', 1e-7, 'primarna', 'nestalna'], ['SSD (NVMe)', '~50 µs', 5e-5, 'sekundarna', 'stalna'], ['magnetni disk', '~5–10 ms', 7e-3, 'sekundarna', 'stalna'], ['optički disk', '~100 ms', 0.1, 'tercijarna', 'stalna'], ['magnetna traka', '~10 s do minute', 10, 'tercijarna', 'stalna']];
     const human = sec => { const x = sec * 1e9; if (x < 120) return Math.round(x) + ' s'; if (x < 7200) return Math.round(x / 60) + ' min'; if (x < 172800) return Math.round(x / 3600) + ' h'; if (x < 3e7) return Math.round(x / 86400) + ' dana'; return Math.round(x / 3.15e7) + ' god.'; };
-    b.append(h('p', { class: 'lab-p' }, 'Okvirno vrijeme pristupa jednom podatku. U stupcu „ljudska skala” 1 ns je produljena na 1 sekundu.'),
+    b.append(h('p', { class: 'lab-p' }, 'Okvirno vrijeme pristupa jednom podatku (slajd 20). U stupcu „ljudska skala” 1 ns je produljena na 1 sekundu.'),
       h('table', { class: 'lt' }, h('thead', {}, h('tr', {}, ['medij', 'pristup', 'ljudska skala', 'razina'].map(x => h('th', {}, x)))),
         h('tbody', {}, rows.map(r => h('tr', {}, h('td', {}, r[0], h('small', {}, ' ' + r[4])), h('td', {}, r[1]), h('td', {}, human(r[2])), h('td', {}, r[3]))))),
-      h('p', { class: 'lab-p' }, 'Zato baza nastoji držati tražene blokove u memoriji (buffer, slajd 47), a s diska čitati cijele blokove odjednom.'));
+      h('p', { class: 'lab-p' }, 'Zato baza nastoji držati tražene blokove u memoriji (buffer, slajd 55), a s diska čitati cijele blokove odjednom.'));
   };
 
   LAB.pouzdanost = b => {
@@ -1178,17 +1178,17 @@ const TASKS = [
       const arr = mttf / n, mtdl = mttf * mttf / (2 * mttr);
       out.textContent = `MTTF jednog od ${fmtNum(n)} diskova\n  = ${fmtNum(mttf)} / ${fmtNum(n)} = ${fmtNum(arr)} h ≈ ${fmtNum(arr / 24)} dana\n\nSVG zrcaljenog para\n  = MTTF² / (2 · MTTR)\n  = ${mttf.toExponential(2)}² / (2 · ${fmtNum(mttr)})\n  = ${mtdl.toExponential(3)} h ≈ ${fmtNum(mtdl / 8760)} god.`;
     };
-    b.append(h('p', { class: 'lab-p' }, 'Kalkulator za slajdove 20 i 21. Mijenjaj vrijednosti i prati rezultat.'),
+    b.append(h('p', { class: 'lab-p' }, 'Kalkulator za slajdove 23 i 24. Mijenjaj vrijednosti i prati rezultat.'),
       h('div', { class: 'lgrid' }, inp('pMttf', '100.000', 'MTTF diska (h)'), inp('pN', '100', 'broj diskova N'), inp('pMttr', '10', 'MTTR, vrijeme popravka (h)')), out);
     b.querySelectorAll('input').forEach(x => x.addEventListener('input', calc)); calc();
   };
 
-  // RAID 5 s pet diskova i četiri skupa, kao na slajdu 26.
+  // RAID 5 s pet diskova i četiri skupa, kao na slajdu 29.
   const R = { D: 5, S: 4, data: [], failed: -1, sel: null, log: '' };
   (function initRaid() { let x = 0x5a; for (let b = 0; b < (R.D - 1) * R.S; b++) { x = (x * 73 + 41) & 255; R.data[b] = x; } })();
   const parityOf = k => { let p = 0; for (let j = 0; j < R.D - 1; j++) p ^= R.data[k * (R.D - 1) + j]; return p; };
   LAB.raid = b => {
-    b.append(h('p', { class: 'lab-p' }, 'RAID 5 s pet diskova (slajd 26). Klikni podatkovni blok da ga promijeniš, ili pokvari disk i obnovi ga.'), h('div', { id: 'raidBox' }));
+    b.append(h('p', { class: 'lab-p' }, 'RAID 5 s pet diskova (slajd 29). Klikni podatkovni blok da ga promijeniš, ili pokvari disk i obnovi ga.'), h('div', { id: 'raidBox' }));
     drawRaid();
   };
   function drawRaid() {
@@ -1212,7 +1212,7 @@ const TASKS = [
           const v = $('raidNew').value.replace(/\s/g, ''); if (!/^[01]{8}$/.test(v)) { R.log = 'Upiši točno 8 bitova (0 ili 1).'; drawRaid(); return; }
           const old = R.data[R.sel], nv = parseInt(v, 2), oldP = parityOf(pos.stripe);
           R.data[R.sel] = nv; const newP = parityOf(pos.stripe);
-          R.log = `Zapis bloka ${R.sel} (slajd 24, drugi način):\n  čitanja: stari blok ${CHK.b8(old)}, stari P${pos.stripe} ${CHK.b8(oldP)}\n  novi P = ${CHK.b8(oldP)} ⊕ ${CHK.b8(old)} ⊕ ${CHK.b8(nv)} = ${CHK.b8(newP)}\n  pisanja: novi blok i novi P${pos.stripe}\n  ukupno 2 čitanja i 2 pisanja`;
+          R.log = `Zapis bloka ${R.sel} (slajd 27, drugi način):\n  čitanja: stari blok ${CHK.b8(old)}, stari P${pos.stripe} ${CHK.b8(oldP)}\n  novi P = ${CHK.b8(oldP)} ⊕ ${CHK.b8(old)} ⊕ ${CHK.b8(nv)} = ${CHK.b8(newP)}\n  pisanja: novi blok i novi P${pos.stripe}\n  ukupno 2 čitanja i 2 pisanja`;
           drawRaid();
         } }, 'Zapiši')));
     }
@@ -1229,7 +1229,7 @@ const TASKS = [
     drawRaid();
   }
 
-  // Datoteka sa zapisima fiksne veličine (slajdovi 32–37).
+  // Datoteka sa zapisima fiksne veličine (slajdovi 36–42).
   const ORIG = [['10101', 'Horvat', 'Informatika', 65000], ['12121', 'Kovačević', 'Ekonomija', 90000], ['15151', 'Perić', 'Glazba', 40000], ['22222', 'Babić', 'Fizika', 95000], ['32343', 'Marić', 'Povijest', 60000], ['33456', 'Grgić', 'Fizika', 87000], ['45565', 'Novak', 'Informatika', 75000], ['58583', 'Šimić', 'Povijest', 62000], ['76543', 'Jurić', 'Ekonomija', 80000], ['76766', 'Tomić', 'Biologija', 72000], ['83821', 'Knežević', 'Informatika', 92000], ['98345', 'Pavić', 'Elektrotehnika', 80000]];
   const F = { mode: 'lista', slots: [], free: [], moves: 0, next: 0, log: '' };
   const NEW = [['11111', 'Vuković', 'Fizika', 70000], ['24680', 'Lovrić', 'Glazba', 52000], ['31415', 'Matić', 'Informatika', 81000], ['27182', 'Radić', 'Ekonomija', 66000]];
@@ -1237,9 +1237,9 @@ const TASKS = [
   resetF();
   LAB.fiksni = b => {
     const sel = h('select', { id: 'fMode', onchange: e => { F.mode = e.target.value; resetF(); drawF(); } },
-      h('option', { value: 'sve' }, 'pomicanje svih sljedećih (slajd 34)'), h('option', { value: 'zadnji' }, 'premještanje zadnjeg (slajd 35)'), h('option', { value: 'lista' }, 'slobodna lista (slajdovi 36–37)'));
+      h('option', { value: 'sve' }, 'pomicanje svih sljedećih (slajd 39)'), h('option', { value: 'zadnji' }, 'premještanje zadnjeg (slajd 40)'), h('option', { value: 'lista' }, 'slobodna lista (slajdovi 41–42)'));
     sel.value = F.mode;
-    b.append(h('p', { class: 'lab-p' }, 'Datoteka zapisa nastavnik od 53 B (slajd 32). Briši zapise i umeći nove pa usporedi načine.'),
+    b.append(h('p', { class: 'lab-p' }, 'Datoteka zapisa nastavnik od 53 B (slajd 36). Briši zapise i umeći nove pa usporedi načine.'),
       h('div', { class: 'lrow' }, h('label', { for: 'fMode' }, 'način brisanja '), sel),
       h('div', { id: 'fBox' }));
     drawF();
@@ -1272,14 +1272,14 @@ const TASKS = [
     drawF();
   }
 
-  // Zapis varijabilne veličine (slajd 40) i blok sa zaglavljem (slajd 41).
+  // Zapis varijabilne veličine (slajd 45) i blok sa zaglavljem (slajd 46).
   const SP = { size: 4096, recs: [] }; // recs: {size, loc} ili null
   LAB.varijabilni = b => {
     const inp = (id, v, lab) => h('label', { class: 'li' }, lab, h('input', { id, type: 'text', value: v, autocomplete: 'off' }));
-    b.append(h('p', { class: 'lab-p' }, 'Raspored zapisa nastavnik kao na slajdu 40. Prazno polje znači NULL. Znakovi se broje u bajtovima (UTF-8: č i ć zauzimaju 2 B).'),
+    b.append(h('p', { class: 'lab-p' }, 'Raspored zapisa nastavnik kao na slajdu 45. Prazno polje znači NULL. Znakovi se broje u bajtovima (UTF-8: č i ć zauzimaju 2 B).'),
       h('div', { class: 'lgrid' }, inp('vId', '10101', 'ID'), inp('vIme', 'Srinivasan', 'ime'), inp('vFak', 'Comp. Sci.', 'fakultet'), inp('vPr', '65000', 'primanja')),
       h('div', { id: 'vRec' }),
-      h('h5', { class: 'lab-h' }, 'Blok sa zaglavljem (slajd 41)'),
+      h('h5', { class: 'lab-h' }, 'Blok sa zaglavljem (slajd 46)'),
       h('div', { class: 'lrow' }, h('button', { class: 'btn', onclick: () => { const r = curVar(); placeRec(r.length); } }, 'Dodaj ovaj zapis u blok'), h('button', { class: 'btn', onclick: () => { SP.recs = []; drawSP(); } }, 'Isprazni blok')),
       h('div', { id: 'spBox' }));
     b.querySelectorAll('input').forEach(x => x.addEventListener('input', drawVar));
@@ -1322,7 +1322,7 @@ const TASKS = [
     box.append(bar, h('pre', { class: 'lab-out mono', id: 'spLog' }, `broj unosa u zaglavlju: ${SP.recs.length}\nkraj slobodnog prostora: ${end}\nzaglavlje: 8 + 8 · ${SP.recs.length} = ${hdr} B\nslobodno: ${end} − ${hdr} = ${end - hdr} B${msg ? '\n\n' + msg : ''}`), SP.recs.length ? tbl : '');
   }
 
-  // Katalog (slajdovi 44–46).
+  // Katalog (slajdovi 48–54).
   LAB.katalog = b => { b.append(h('p', { class: 'lab-p' }, 'Katalog baze unipu čita se iz INFORMATION_SCHEMA. Klik na tablicu kataloga upisuje upit u editor i izvodi ga.'), h('div', { id: 'katBox' })); drawKatalog(); };
   function drawKatalog() {
     const box = $('katBox'); if (!box) return; box.innerHTML = '';
@@ -1338,7 +1338,7 @@ const TASKS = [
     box.append(h('div', { class: 'foot' }, 'Naredbe u editoru mijenjaju tvoju kopiju baze, a katalog se osvježava nakon svake naredbe. Provjera rješenja radi na izvornoj bazi.', h('button', { class: 'btn', onclick: () => { db.close(); db = freshDb(); drawKatalog(); $('resOut').className = 'out msg'; $('resOut').textContent = 'Baza je vraćena na početno stanje.'; } }, 'Vrati bazu na početno stanje')));
   }
 
-  // Buffer (slajdovi 47–48).
+  // Buffer (slajdovi 55–57).
   LAB.buffer = b => {
     b.append(h('p', { class: 'lab-p' }, 'Upravitelj buffera s n okvira. LRU izbacuje najdulje nekorišten blok, a MRU najnovije korišten. Upiši slijed traženih blokova; w iza broja znači da se blok mijenja (npr. 2w).'),
       h('div', { class: 'lgrid' },
