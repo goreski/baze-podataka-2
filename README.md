@@ -18,7 +18,7 @@ Svaka vježbaonica je jedna samostalna HTML stranica. Baza podataka (SQLite, bib
 | 08 | [Performanse baze podataka i indeksi](08-performanse-indeksi/) · [asistent](https://notebook.google.com/notebook/7c32235c-ac02-425a-91eb-5a0e109a5e3f) | 24 |
 | 09 | [Evaluacija SQL upita](09-evaluacija-upita/) · [asistent](https://notebook.google.com/notebook/b80467cb-da6f-4a53-8e5c-1193c36e6c54) | 24 |
 | 10 | [Optimizacija SQL upita](10-optimizacija-upita/) · [asistent](https://notebook.google.com/notebook/cd26c9b1-5c35-451a-b133-0ea06fc029cb) | 20 |
-| 11 | [Transakcije](11-transakcije/) | 20 |
+| 11 | [Transakcije](11-transakcije/) · [asistent](https://notebook.google.com/notebook/ed812702-72cd-4d79-a4ef-6d8c41acab00) | 20 |
 
 ## Struktura
 
